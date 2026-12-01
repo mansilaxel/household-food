@@ -747,6 +747,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a household for your recipes and meals, or join an existing one with an invite link.'**
   String get onboardingSubtitle;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check your connection.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorInvalidResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an invalid response.'**
+  String get errorInvalidResponse;
+
+  /// No description provided for @errorStartupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the app.'**
+  String get errorStartupTitle;
+
+  /// No description provided for @errorStartupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get errorStartupSubtitle;
+
+  /// No description provided for @errorLoadHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your household.'**
+  String get errorLoadHousehold;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
 }
 
 class _AppLocalizationsDelegate

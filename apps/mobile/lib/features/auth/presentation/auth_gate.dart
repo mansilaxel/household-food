@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/error_l10n.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../household/presentation/main_shell.dart';
 import 'auth_controller.dart';
 import 'auth_screen.dart';
@@ -12,13 +14,15 @@ class AuthGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
 
-    if (!auth.hasValue) {
-      if (auth.hasError) {
-        return _StartupError(
-          onRetry: () => ref.invalidate(authControllerProvider),
-        );
-      }
+    if (auth.isLoading) {
       return const _Splash();
+    }
+
+    if (auth.hasError) {
+      return _StartupError(
+        error: auth.error!,
+        onRetry: () => ref.invalidate(authControllerProvider),
+      );
     }
 
     final session = auth.value;
@@ -36,6 +40,7 @@ class _Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: Center(
@@ -52,7 +57,7 @@ class _Splash extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Flourish', style: theme.textTheme.headlineSmall),
+            Text(l10n.appName, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 24),
             const CircularProgressIndicator(),
           ],
@@ -63,12 +68,20 @@ class _Splash extends StatelessWidget {
 }
 
 class _StartupError extends StatelessWidget {
-  const _StartupError({required this.onRetry});
+  const _StartupError({required this.error, required this.onRetry});
 
+  final Object error;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final detail = localizedErrorMessage(
+      l10n,
+      error,
+      fallback: l10n.errorStartupSubtitle,
+    );
+
     return Scaffold(
       body: Center(
         child: Padding(
@@ -78,20 +91,18 @@ class _StartupError extends StatelessWidget {
             children: [
               const Icon(Icons.error_outline, size: 56),
               const SizedBox(height: 16),
-              const Text(
-                'Could not start the app.',
-                style: TextStyle(fontSize: 18),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Check the server connection and try again.',
+              Text(
+                l10n.errorStartupTitle,
+                style: const TextStyle(fontSize: 18),
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 8),
+              Text(detail, textAlign: TextAlign.center),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(l10n.retry),
               ),
             ],
           ),

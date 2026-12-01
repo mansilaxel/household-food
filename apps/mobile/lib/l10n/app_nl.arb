@@ -107,5 +107,12 @@
   "switchOrAddHousehold": "Wissel of voeg huishouden toe",
   "householdSettings": "Huishoudinstellingen",
   "onboardingTitle": "Stel je huishouden in",
-  "onboardingSubtitle": "Maak een huishouden aan voor je recepten en maaltijden, of sluit je aan met een uitnodigingslink."
+  "onboardingSubtitle": "Maak een huishouden aan voor je recepten en maaltijden, of sluit je aan met een uitnodigingslink.",
+  "errorNetwork": "Kan de server niet bereiken. Controleer je verbinding.",
+  "errorTimeout": "De server reageerde te traag.",
+  "errorInvalidResponse": "De server gaf een ongeldig antwoord.",
+  "errorStartupTitle": "Kan de app niet starten.",
+  "errorStartupSubtitle": "Controleer je verbinding en probeer opnieuw.",
+  "errorLoadHousehold": "Kan je huishouden niet laden.",
+  "errorGeneric": "Er is iets misgegaan. Probeer het opnieuw."
 }

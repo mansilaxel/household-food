@@ -107,5 +107,12 @@
   "switchOrAddHousehold": "Changer ou ajouter un foyer",
   "householdSettings": "Paramètres du foyer",
   "onboardingTitle": "Configurez votre foyer",
-  "onboardingSubtitle": "Créez un foyer pour vos recettes et repas, ou rejoignez-en un avec un lien d'invitation."
+  "onboardingSubtitle": "Créez un foyer pour vos recettes et repas, ou rejoignez-en un avec un lien d'invitation.",
+  "errorNetwork": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+  "errorTimeout": "Le serveur a mis trop de temps à répondre.",
+  "errorInvalidResponse": "Le serveur a renvoyé une réponse invalide.",
+  "errorStartupTitle": "Impossible de démarrer l'application.",
+  "errorStartupSubtitle": "Vérifiez votre connexion et réessayez.",
+  "errorLoadHousehold": "Impossible de charger votre foyer.",
+  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer."
 }

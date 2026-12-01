@@ -162,6 +162,7 @@ class FakeHouseholdRepository extends HouseholdRepository {
   final Map<String, List<HouseholdMember>> membersByHousehold;
   final Map<String, List<PendingInvitation>> invitationsByHousehold;
   bool failList;
+  Completer<List<Household>>? listCompleter;
 
   int _idSeq = 1;
   String? lastAcceptedToken;
@@ -170,6 +171,9 @@ class FakeHouseholdRepository extends HouseholdRepository {
 
   @override
   Future<List<Household>> list(String accessToken) async {
+    if (listCompleter != null) {
+      return listCompleter!.future;
+    }
     if (failList) {
       throw const ApiException(
         code: 'network_error',

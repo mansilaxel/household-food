@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/error_l10n.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
@@ -27,7 +28,7 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
   bool _loading = true;
   bool _safeOnly = false;
   String _query = '';
-  String? _error;
+  Object? _error;
 
   bool get _canEdit => widget.household.role != 'restricted';
 
@@ -62,7 +63,7 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
-          _error = error.message;
+          _error = error;
           _loading = false;
         });
       }
@@ -180,7 +181,10 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_error!),
+                        Text(
+                          localizedErrorMessage(l10n, _error!),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 12),
                         OutlinedButton.icon(
                           onPressed: _load,

@@ -112,5 +112,12 @@
   "switchOrAddHousehold": "Switch or add household",
   "householdSettings": "Household settings",
   "onboardingTitle": "Set up your home",
-  "onboardingSubtitle": "Create a household for your recipes and meals, or join an existing one with an invite link."
+  "onboardingSubtitle": "Create a household for your recipes and meals, or join an existing one with an invite link.",
+  "errorNetwork": "Cannot reach the server. Check your connection.",
+  "errorTimeout": "The server took too long to respond.",
+  "errorInvalidResponse": "The server returned an invalid response.",
+  "errorStartupTitle": "Could not start the app.",
+  "errorStartupSubtitle": "Check your connection and try again.",
+  "errorLoadHousehold": "Could not load your household.",
+  "errorGeneric": "Something went wrong. Please try again."
 }

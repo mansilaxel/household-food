@@ -358,4 +358,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'Créez un foyer pour vos recettes et repas, ou rejoignez-en un avec un lien d\'invitation.';
+
+  @override
+  String get errorNetwork =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion.';
+
+  @override
+  String get errorTimeout => 'Le serveur a mis trop de temps à répondre.';
+
+  @override
+  String get errorInvalidResponse =>
+      'Le serveur a renvoyé une réponse invalide.';
+
+  @override
+  String get errorStartupTitle => 'Impossible de démarrer l\'application.';
+
+  @override
+  String get errorStartupSubtitle => 'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get errorLoadHousehold => 'Impossible de charger votre foyer.';
+
+  @override
+  String get errorGeneric => 'Une erreur s\'est produite. Veuillez réessayer.';
 }

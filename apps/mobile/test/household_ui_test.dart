@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:household_food/features/household/domain/household_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,28 +7,43 @@ import 'package:material_ui/material_ui.dart';
 import 'fakes.dart';
 
 void main() {
-  testWidgets('handles household load error and recovers on Retry', (
-    tester,
-  ) async {
-    usePhoneViewport(tester);
-    final householdRepo = FakeHouseholdRepository(failList: true);
+  testWidgets(
+    'shows localized network error, loading spinner on Retry, and recovers',
+    (tester) async {
+      usePhoneViewport(tester);
+      final householdRepo = FakeHouseholdRepository(failList: true);
 
-    await tester.pumpWidget(
-      buildTestApp(
-        authRepo: FakeAuthRepository(initialSession: testSession),
-        householdRepo: householdRepo,
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildTestApp(
+          authRepo: FakeAuthRepository(initialSession: testSession),
+          householdRepo: householdRepo,
+          initialLocaleCode: 'nl',
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Could not reach API'), findsOneWidget);
+      expect(
+        find.text('Kan de server niet bereiken. Controleer je verbinding.'),
+        findsOneWidget,
+      );
 
-    householdRepo.failList = false;
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+      final retryCompleter = Completer<List<Household>>();
+      householdRepo
+        ..failList = false
+        ..listCompleter = retryCompleter;
 
-    expect(find.text('Set up your home'), findsOneWidget);
-  });
+      await tester.tap(find.text('Opnieuw proberen'));
+      await tester.pump();
+
+      // Tapping Retry immediately shows loading feedback.
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      retryCompleter.complete(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Stel je huishouden in'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'creates a household from onboarding, lands directly in Recipes, and joins/switches via settings',

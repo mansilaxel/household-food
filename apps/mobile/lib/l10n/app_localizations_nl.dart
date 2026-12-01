@@ -356,4 +356,27 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'Maak een huishouden aan voor je recepten en maaltijden, of sluit je aan met een uitnodigingslink.';
+
+  @override
+  String get errorNetwork =>
+      'Kan de server niet bereiken. Controleer je verbinding.';
+
+  @override
+  String get errorTimeout => 'De server reageerde te traag.';
+
+  @override
+  String get errorInvalidResponse => 'De server gaf een ongeldig antwoord.';
+
+  @override
+  String get errorStartupTitle => 'Kan de app niet starten.';
+
+  @override
+  String get errorStartupSubtitle =>
+      'Controleer je verbinding en probeer opnieuw.';
+
+  @override
+  String get errorLoadHousehold => 'Kan je huishouden niet laden.';
+
+  @override
+  String get errorGeneric => 'Er is iets misgegaan. Probeer het opnieuw.';
 }

@@ -355,4 +355,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'Create a household for your recipes and meals, or join an existing one with an invite link.';
+
+  @override
+  String get errorNetwork => 'Cannot reach the server. Check your connection.';
+
+  @override
+  String get errorTimeout => 'The server took too long to respond.';
+
+  @override
+  String get errorInvalidResponse => 'The server returned an invalid response.';
+
+  @override
+  String get errorStartupTitle => 'Could not start the app.';
+
+  @override
+  String get errorStartupSubtitle => 'Check your connection and try again.';
+
+  @override
+  String get errorLoadHousehold => 'Could not load your household.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
 }

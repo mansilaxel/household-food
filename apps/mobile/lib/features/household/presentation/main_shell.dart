@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/network/api_exception.dart';
+import '../../../core/l10n/error_l10n.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
+import '../../auth/presentation/account_screen.dart';
 import '../../recipes/presentation/recipes_tab.dart';
 import 'household_controller.dart';
 import 'household_onboarding_screen.dart';
@@ -23,10 +24,27 @@ class MainShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return householdsAsync.when(
+      skipLoadingOnRefresh: false,
+      skipLoadingOnReload: false,
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
-        appBar: AppBar(title: Text(l10n.appName)),
+        appBar: AppBar(
+          title: Text(l10n.appName),
+          actions: [
+            IconButton(
+              tooltip: l10n.accountAndSecurity,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AccountScreen(session: session),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.manage_accounts_outlined),
+            ),
+          ],
+        ),
         body: _MainErrorState(
           error: error,
           onRetry: () => ref.invalidate(householdControllerProvider),
@@ -110,9 +128,11 @@ class _MainErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final message = error is ApiException
-        ? (error as ApiException).message
-        : 'Could not load your household.';
+    final message = localizedErrorMessage(
+      l10n,
+      error,
+      fallback: l10n.errorLoadHousehold,
+    );
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -123,7 +143,7 @@ class _MainErrorState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
+            FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: Text(l10n.retry),
