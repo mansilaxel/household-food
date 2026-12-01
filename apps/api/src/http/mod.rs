@@ -51,7 +51,8 @@ pub fn router(state: AppState) -> Router {
         .merge(modules::auth::http::routes())
         .merge(modules::households::http::routes())
         .merge(modules::catalog::http::routes())
-        .merge(modules::recipes::http::routes());
+        .merge(modules::recipes::http::routes())
+        .merge(modules::planning::http::routes());
 
     Router::new()
         .merge(health::routes())

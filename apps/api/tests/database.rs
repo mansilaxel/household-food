@@ -14,7 +14,7 @@ async fn migrations_and_readiness_work(pool: PgPool) {
             .await
             .expect("bootstrap migration should create and populate app_metadata");
 
-    assert_eq!(phase, "2");
+    assert_eq!(phase, "3");
 
     let app = router(AppState::new(pool, AuthConfig::for_tests()));
     let response = app

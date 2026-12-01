@@ -4,6 +4,7 @@ pub mod audit;
 pub mod auth;
 pub mod catalog;
 pub mod households;
+pub mod planning;
 pub mod recipes;
 
 pub fn database_error(context: &'static str, error: sqlx::Error) -> AppError {
