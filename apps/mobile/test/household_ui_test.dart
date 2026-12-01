@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:household_food/features/auth/domain/auth_models.dart';
 import 'package:household_food/features/household/domain/household_models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -318,5 +319,39 @@ void main() {
 
     expect(householdRepo.leftHousehold, isTrue);
     expect(find.text('Set up your home'), findsOneWidget);
+  });
+
+  testWidgets('automatically refreshes expired access token on 401', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    final expiredSession = AuthSession(
+      user: testSession.user,
+      accessToken: 'expired-access-token',
+      refreshToken: testSession.refreshToken,
+      refreshExpiresAt: testSession.refreshExpiresAt,
+    );
+    final authRepo = FakeAuthRepository(initialSession: expiredSession);
+    final householdRepo = FakeHouseholdRepository(
+      households: const [
+        Household(
+          id: '00000000-0000-0000-0000-000000000001',
+          name: 'Home',
+          timezone: 'UTC',
+          trackingMode: 'plan_only',
+          allowMemberInvites: false,
+          role: 'owner',
+          createdAt: '2026-11-30T22:00:00Z',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(authRepo: authRepo, householdRepo: householdRepo),
+    );
+    await tester.pumpAndSettle();
+
+    expect(authRepo.refreshCount, 1);
+    expect(find.text('Recipes'), findsOneWidget);
   });
 }

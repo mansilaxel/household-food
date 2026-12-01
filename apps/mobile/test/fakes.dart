@@ -47,6 +47,7 @@ class FakeAuthRepository implements AuthRepository {
   ApiException? recoverError;
 
   bool loggedOut = false;
+  int refreshCount = 0;
   String? lastRecoveredEmail;
   String? lastRecoveredCode;
 
@@ -110,7 +111,17 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthSession> refresh(AuthSession session) async => session;
+  Future<AuthSession> refresh(AuthSession session) async {
+    refreshCount += 1;
+    final refreshed = AuthSession(
+      user: session.user,
+      accessToken: 'refreshed-access-token',
+      refreshToken: session.refreshToken,
+      refreshExpiresAt: session.refreshExpiresAt,
+    );
+    initialSession = refreshed;
+    return refreshed;
+  }
 
   @override
   Future<void> logout(AuthSession session) async {
@@ -173,6 +184,13 @@ class FakeHouseholdRepository extends HouseholdRepository {
   Future<List<Household>> list(String accessToken) async {
     if (listCompleter != null) {
       return listCompleter!.future;
+    }
+    if (accessToken == 'expired-access-token') {
+      throw const ApiException(
+        code: 'unauthorized',
+        message: 'The access token is invalid.',
+        statusCode: 401,
+      );
     }
     if (failList) {
       throw const ApiException(

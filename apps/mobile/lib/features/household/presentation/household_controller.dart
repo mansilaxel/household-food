@@ -78,24 +78,29 @@ final householdControllerProvider =
 class HouseholdController extends AsyncNotifier<List<Household>> {
   @override
   Future<List<Household>> build() async {
-    final session = ref.watch(authControllerProvider).value;
-    if (session == null) {
+    final userId = ref.watch(
+      authControllerProvider.select((auth) => auth.value?.user.id),
+    );
+    if (userId == null) {
       return const [];
     }
 
-    return ref.read(householdRepositoryProvider).list(session.accessToken);
+    return ref
+        .read(authControllerProvider.notifier)
+        .runAuthenticated(
+          (token) => ref.read(householdRepositoryProvider).list(token),
+        );
   }
 
   Future<Household> create(String name) async {
-    final session = ref.read(authControllerProvider).value;
-    if (session == null) {
-      throw StateError('Not signed in');
-    }
-
     final timezone = await ref.read(deviceTimezoneProvider.future);
     final created = await ref
-        .read(householdRepositoryProvider)
-        .create(session.accessToken, name, timezone: timezone);
+        .read(authControllerProvider.notifier)
+        .runAuthenticated(
+          (token) => ref
+              .read(householdRepositoryProvider)
+              .create(token, name, timezone: timezone),
+        );
 
     state = AsyncData([...(state.value ?? const []), created]);
     await ref.read(activeHouseholdIdProvider.notifier).setActive(created.id);
@@ -103,14 +108,13 @@ class HouseholdController extends AsyncNotifier<List<Household>> {
   }
 
   Future<Household> acceptInvitation(String token) async {
-    final session = ref.read(authControllerProvider).value;
-    if (session == null) {
-      throw StateError('Not signed in');
-    }
-
     final joined = await ref
-        .read(householdRepositoryProvider)
-        .acceptInvitation(session.accessToken, token);
+        .read(authControllerProvider.notifier)
+        .runAuthenticated(
+          (accessToken) => ref
+              .read(householdRepositoryProvider)
+              .acceptInvitation(accessToken, token),
+        );
 
     final existing = state.value ?? const [];
     final alreadyPresent = existing.any((h) => h.id == joined.id);

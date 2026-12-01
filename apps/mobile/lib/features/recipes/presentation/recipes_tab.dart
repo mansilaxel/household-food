@@ -5,6 +5,7 @@ import '../../../core/l10n/error_l10n.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../household/domain/household_models.dart';
 import '../../household/presentation/household_controller.dart';
 import '../data/recipe_repository.dart';
@@ -44,15 +45,18 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
       _error = null;
     });
     final repo = ref.read(recipeRepositoryProvider);
-    final token = widget.session.accessToken;
+    final auth = ref.read(authControllerProvider.notifier);
     try {
-      final metadata = _metadata ?? await repo.getMetadata(token);
-      final recipes = await repo.listRecipes(
-        token,
-        widget.household.id,
-        query: _query,
-        safeOnly: _safeOnly,
-      );
+      final (metadata, recipes) = await auth.runAuthenticated((token) async {
+        final meta = _metadata ?? await repo.getMetadata(token);
+        final list = await repo.listRecipes(
+          token,
+          widget.household.id,
+          query: _query,
+          safeOnly: _safeOnly,
+        );
+        return (meta, list);
+      });
       if (mounted) {
         setState(() {
           _metadata = metadata;
