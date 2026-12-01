@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/error_l10n.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
@@ -244,6 +245,11 @@ class _PlanTabState extends ConsumerState<PlanTab> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final localeTag = Localizations.localeOf(context).toLanguageTag();
+
+    ref.listen<String>(effectiveLanguageCodeProvider, (_, _) {
+      _metadata = null;
+      _load();
+    });
     final rangeLabel =
         '${DateFormat.MMMd(localeTag).format(_weekStart)} – ${DateFormat.MMMd(localeTag).format(_weekEnd)}';
 

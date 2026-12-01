@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/error_l10n.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
@@ -262,6 +263,10 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
     final l10n = AppLocalizations.of(context);
 
     ref.listen<int>(recipesRefreshTickProvider, (_, _) {
+      _load();
+    });
+    ref.listen<String>(effectiveLanguageCodeProvider, (_, _) {
+      _metadata = null;
       _load();
     });
 

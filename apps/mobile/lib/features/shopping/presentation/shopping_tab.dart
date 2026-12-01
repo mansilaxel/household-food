@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/error_l10n.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
@@ -311,6 +312,11 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final items = _list?.items ?? const <ShoppingItem>[];
+
+    ref.listen<String>(effectiveLanguageCodeProvider, (_, _) {
+      _aisles = const [];
+      _load();
+    });
 
     // Group unchecked items by category, then put checked items at the bottom.
     final uncheckedByCategory = <String, List<ShoppingItem>>{};

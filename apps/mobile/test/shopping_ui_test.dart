@@ -122,4 +122,51 @@ void main() {
       expect(find.text('Shopping list is empty'), findsOneWidget);
     },
   );
+
+  testWidgets('reloads shopping list and aisles live when language changes', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    final householdRepo = FakeHouseholdRepository(
+      households: const [
+        Household(
+          id: '00000000-0000-0000-0000-000000000001',
+          name: 'Home',
+          timezone: 'Europe/Brussels',
+          trackingMode: 'plan_only',
+          allowMemberInvites: false,
+          role: 'owner',
+          createdAt: '2026-11-30T22:00:00Z',
+        ),
+      ],
+    );
+    final shoppingRepo = FakeShoppingRepository();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        authRepo: FakeAuthRepository(initialSession: testSession),
+        householdRepo: householdRepo,
+        shoppingRepo: shoppingRepo,
+        initialLocaleCode: 'en',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Shopping'));
+    await tester.pumpAndSettle();
+    expect(shoppingRepo.getActiveListCalls, 1);
+
+    // Open Settings and switch language to Dutch.
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nederlands'));
+    await tester.pumpAndSettle();
+
+    // ShoppingTab reloaded immediately in the background with the new locale.
+    expect(shoppingRepo.getActiveListCalls, 2);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Boodschappenlijst is leeg'), findsOneWidget);
+  });
 }

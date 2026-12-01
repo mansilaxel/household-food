@@ -873,12 +873,14 @@ class FakeShoppingRepository extends ShoppingRepository {
   final List<GeneratedShoppingPreviewItem> previewItems;
   int _seq = 1;
   int listSeq = 1;
+  int getActiveListCalls = 0;
 
   @override
   Future<ShoppingListData> getActiveList(
     String accessToken,
     String householdId,
   ) async {
+    getActiveListCalls += 1;
     return ShoppingListData(
       id: 'list-$listSeq',
       status: 'active',
