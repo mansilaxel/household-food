@@ -354,6 +354,49 @@ moderation, deduplication, and tenant-leakage risks.
 with the authenticated household's own rows. Cross-household ingredient references are
 rejected (`TEN-6`).
 
+## D-025: Recipe import from photo is a draft pre-filler (deferred)
+
+**Decision:** When recipe photo import (cookbook page, screenshot, handwritten note) is
+added in a later phase, it must work as a **draft pre-filler** into the existing recipe
+editor rather than auto-saving recipes. The uploaded image is processed transiently in
+memory and discarded immediately — preserving `D-014` (no image storage).
+
+**Why:** Manual recipe entry has high friction, and a vision LLM (or OCR + parser) can
+extract title, servings, times, ingredients, units, and steps in one pass. Keeping a
+human review step protects unit normalization (`D-010`) and allergen safety (`D-011`).
+
+**Consequences:**
+- Extracted ingredient names are fuzzy-matched against global + household local
+  ingredients; unmatched lines are highlighted for the user to pick or create locally.
+- Extracted units must map to the controlled unit catalog and compatible dimensions.
+- Allergen safety is never delegated to the parser/LLM; derived allergens are still
+  computed from matched ingredients and reviewed by the user before saving.
+- Provider choice (cloud Vision LLM vs. on-device OCR) and rate/quota limits are decided
+  when the feature is scheduled, and may be gated as an optional/paid capability (`D-026`).
+
+## D-026: Optional features, toggles, and future paid entitlements
+
+**Decision:** Core household workflows (recipes, meal planning, shopping lists, allergen
+safety) remain always-on. Optional or potentially paid capabilities (for example:
+nutrition/kcal per meal, AI/photo recipe import, advanced optimizer/waste analytics)
+must be designed as **additive, toggleable modules** gated by server-resolved household
+or user entitlements and preferences.
+
+**Why:** Different households want different levels of complexity (some do not want
+calorie counts shown at all), and future monetization or cost-bearing features (such as
+AI photo parsing) require clean server-side gating without refactoring core tables or
+breaking core flows.
+
+**Consequences:**
+- Core domain tables and endpoints must never depend on optional modules being enabled.
+- Optional feature data lives in nullable columns or dedicated extension tables (e.g.,
+  nutrition metadata), never interleaved as mandatory fields in core payloads.
+- Entitlements / feature flags are evaluated server-side (and exposed to the mobile
+  client as a small capability map so the UI hides disabled features cleanly) — never
+  trusted from client-only state alone.
+- Users/households can also disable optional UI features they do not want (such as
+  kcal display), independent of billing tier.
+
 ## Superseding decisions
 
 To supersede a decision, add a new entry with a new ID that explicitly names the old

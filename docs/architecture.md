@@ -292,3 +292,6 @@ These do not block Phase 0:
 6. Production host, domain, backup destination, and monitoring.
 7. Whether push notifications are in scope after Phase 5.
 8. Whether barcode scanning or receipt import is worth the complexity.
+9. Recipe photo import provider (Vision LLM vs. on-device OCR) and quota policy (`D-025`).
+10. Feature-flag / entitlement model and billing tier boundaries for optional modules
+    such as meal kcal/nutrition and photo import (`D-026`).
