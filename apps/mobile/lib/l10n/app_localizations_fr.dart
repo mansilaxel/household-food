@@ -562,4 +562,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionUpdate => 'Mise à jour';
+
+  @override
+  String get changeCategory => 'Changer de rayon';
+
+  @override
+  String get chooseCategory => 'Choisir un rayon';
 }

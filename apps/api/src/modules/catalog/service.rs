@@ -66,6 +66,7 @@ pub async fn get_metadata(
 
     let allergens = load_taxonomy(pool, "allergens", locale).await?;
     let categories = load_taxonomy(pool, "ingredient_categories", locale).await?;
+    let shopping_categories = load_taxonomy(pool, "shopping_categories", locale).await?;
     let cuisines = load_taxonomy(pool, "cuisines", locale).await?;
     let diets = load_taxonomy(pool, "diets", locale).await?;
     let meal_families = load_taxonomy(pool, "meal_families", locale).await?;
@@ -86,6 +87,7 @@ pub async fn get_metadata(
         units,
         allergens,
         categories,
+        shopping_categories,
         cuisines,
         diets,
         meal_families,
@@ -103,6 +105,9 @@ async fn load_taxonomy(
         }
         "ingredient_categories" => {
             "SELECT code, name_en, name_nl, name_fr FROM ingredient_categories ORDER BY sort_order, code"
+        }
+        "shopping_categories" => {
+            "SELECT code, name_en, name_nl, name_fr FROM shopping_categories ORDER BY sort_order, code"
         }
         "cuisines" => {
             "SELECT code, name_en, name_nl, name_fr FROM cuisines ORDER BY sort_order, code"

@@ -20,6 +20,7 @@ pub struct CatalogMetadataResponse {
     pub units: Vec<UnitDto>,
     pub allergens: Vec<TaxonomyItemDto>,
     pub categories: Vec<TaxonomyItemDto>,
+    pub shopping_categories: Vec<TaxonomyItemDto>,
     pub cuisines: Vec<TaxonomyItemDto>,
     pub diets: Vec<TaxonomyItemDto>,
     pub meal_families: Vec<TaxonomyItemDto>,

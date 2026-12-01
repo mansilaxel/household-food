@@ -40,6 +40,7 @@ class CatalogMetadata {
     required this.units,
     required this.allergens,
     required this.categories,
+    this.shoppingCategories = const [],
     required this.cuisines,
     required this.diets,
     required this.mealFamilies,
@@ -50,12 +51,18 @@ class CatalogMetadata {
         .map((e) => TaxonomyItem.fromJson(e as Map<String, dynamic>))
         .toList();
 
+    final categories = parseTax('categories');
+    final shoppingCategories = json['shopping_categories'] != null
+        ? parseTax('shopping_categories')
+        : categories;
+
     return CatalogMetadata(
       units: (json['units'] as List<dynamic>)
           .map((e) => UnitItem.fromJson(e as Map<String, dynamic>))
           .toList(),
       allergens: parseTax('allergens'),
-      categories: parseTax('categories'),
+      categories: categories,
+      shoppingCategories: shoppingCategories,
       cuisines: parseTax('cuisines'),
       diets: parseTax('diets'),
       mealFamilies: parseTax('meal_families'),
@@ -65,6 +72,7 @@ class CatalogMetadata {
   final List<UnitItem> units;
   final List<TaxonomyItem> allergens;
   final List<TaxonomyItem> categories;
+  final List<TaxonomyItem> shoppingCategories;
   final List<TaxonomyItem> cuisines;
   final List<TaxonomyItem> diets;
   final List<TaxonomyItem> mealFamilies;

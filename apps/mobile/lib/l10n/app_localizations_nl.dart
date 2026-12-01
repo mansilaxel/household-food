@@ -560,4 +560,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get actionUpdate => 'Bijwerken';
+
+  @override
+  String get changeCategory => 'Afdeling wijzigen';
+
+  @override
+  String get chooseCategory => 'Kies afdeling';
 }

@@ -171,5 +171,7 @@
   "sourceMealPlan": "Weekplanning",
   "sourceRecipe": "Recept",
   "actionAdd": "Nieuw",
-  "actionUpdate": "Bijwerken"
+  "actionUpdate": "Bijwerken",
+  "changeCategory": "Afdeling wijzigen",
+  "chooseCategory": "Kies afdeling"
 }

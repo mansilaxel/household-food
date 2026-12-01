@@ -54,6 +54,20 @@ class ShoppingRepository {
     return ShoppingItem.fromJson(body as Map<String, dynamic>);
   }
 
+  Future<ShoppingItem> updateCategory(
+    String accessToken,
+    String householdId,
+    String itemId,
+    String categoryCode,
+  ) async {
+    final body = await _api.patch(
+      '/api/v1/households/$householdId/shopping-list/items/$itemId',
+      accessToken: accessToken,
+      body: {'category_code': categoryCode},
+    );
+    return ShoppingItem.fromJson(body as Map<String, dynamic>);
+  }
+
   Future<void> deleteItem(
     String accessToken,
     String householdId,

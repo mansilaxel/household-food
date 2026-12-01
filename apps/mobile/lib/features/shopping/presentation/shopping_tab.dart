@@ -7,6 +7,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../household/domain/household_models.dart';
+import '../../recipes/data/recipe_repository.dart';
+import '../../recipes/domain/recipe_models.dart';
 import '../data/shopping_repository.dart';
 import '../domain/shopping_models.dart';
 
@@ -45,6 +47,7 @@ class ShoppingTab extends ConsumerStatefulWidget {
 class _ShoppingTabState extends ConsumerState<ShoppingTab> {
   final _quickAddController = TextEditingController();
   ShoppingListData? _list;
+  List<TaxonomyItem> _aisles = const [];
   bool _loading = true;
   bool _adding = false;
   Object? _error;
@@ -69,16 +72,22 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
       _error = null;
     });
     try {
-      final list = await ref
+      final result = await ref
           .read(authControllerProvider.notifier)
-          .runAuthenticated(
-            (token) => ref
+          .runAuthenticated((token) async {
+            final list = await ref
                 .read(shoppingRepositoryProvider)
-                .getActiveList(token, widget.household.id),
-          );
+                .getActiveList(token, widget.household.id);
+            final aisles = _aisles.isNotEmpty
+                ? _aisles
+                : (await ref.read(recipeRepositoryProvider).getMetadata(token))
+                      .shoppingCategories;
+            return (list, aisles);
+          });
       if (mounted) {
         setState(() {
-          _list = list;
+          _list = result.$1;
+          _aisles = result.$2;
           _loading = false;
         });
       }
@@ -142,6 +151,81 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
                 localizedErrorMessage(AppLocalizations.of(context), error),
               ),
             ),
+          );
+      }
+    }
+  }
+
+  Future<void> _changeCategory(ShoppingItem item) async {
+    if (_aisles.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) {
+        final theme = Theme.of(context);
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.6,
+          minChildSize: 0.35,
+          maxChildSize: 0.85,
+          builder: (context, controller) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Text(
+                    l10n.chooseCategory,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    controller: controller,
+                    itemCount: _aisles.length,
+                    itemBuilder: (context, index) {
+                      final aisle = _aisles[index];
+                      final isCurrent = aisle.code == item.categoryCode;
+                      return ListTile(
+                        title: Text(aisle.name),
+                        trailing: isCurrent
+                            ? Icon(
+                                Icons.check,
+                                color: theme.colorScheme.primary,
+                              )
+                            : null,
+                        onTap: () => Navigator.of(context).pop(aisle.code),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (selected == null || selected == item.categoryCode || !mounted) return;
+
+    try {
+      await ref.read(authControllerProvider.notifier).runAuthenticated((token) {
+        return ref
+            .read(shoppingRepositoryProvider)
+            .updateCategory(token, widget.household.id, item.id, selected);
+      });
+      await _load();
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(localizedErrorMessage(l10n, error))),
           );
       }
     }
@@ -340,8 +424,9 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
                             _ShoppingItemTile(
                               item: item,
                               sourceLabel: _sourceLabel(l10n, item.source),
-                              canDelete: _canEdit,
+                              canEdit: _canEdit,
                               onToggle: () => _toggleChecked(item),
+                              onChangeCategory: () => _changeCategory(item),
                               onDelete: () => _deleteItem(item),
                             ),
                         ],
@@ -351,8 +436,9 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
                             _ShoppingItemTile(
                               item: item,
                               sourceLabel: _sourceLabel(l10n, item.source),
-                              canDelete: _canEdit,
+                              canEdit: _canEdit,
                               onToggle: () => _toggleChecked(item),
+                              onChangeCategory: () => _changeCategory(item),
                               onDelete: () => _deleteItem(item),
                             ),
                         ],
@@ -378,19 +464,22 @@ class _ShoppingItemTile extends StatelessWidget {
   const _ShoppingItemTile({
     required this.item,
     required this.sourceLabel,
-    required this.canDelete,
+    required this.canEdit,
     required this.onToggle,
+    required this.onChangeCategory,
     required this.onDelete,
   });
 
   final ShoppingItem item;
   final String sourceLabel;
-  final bool canDelete;
+  final bool canEdit;
   final VoidCallback onToggle;
+  final VoidCallback onChangeCategory;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final subtitleParts = <String>[
       if (item.formattedAmount != null) item.formattedAmount!,
       sourceLabel,
@@ -413,10 +502,25 @@ class _ShoppingItemTile extends StatelessWidget {
             ),
           ),
           subtitle: Text(subtitleParts.join(' · ')),
-          trailing: canDelete
-              ? IconButton(
-                  onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline),
+          trailing: canEdit
+              ? PopupMenuButton<String>(
+                  onSelected: (action) {
+                    if (action == 'category') {
+                      onChangeCategory();
+                    } else if (action == 'delete') {
+                      onDelete();
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'category',
+                      child: Text(l10n.changeCategory),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l10n.deleteMeal),
+                    ),
+                  ],
                 )
               : null,
         ),

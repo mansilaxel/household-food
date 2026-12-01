@@ -177,5 +177,7 @@
   "sourceMealPlan": "Meal plan",
   "sourceRecipe": "Recipe",
   "actionAdd": "New",
-  "actionUpdate": "Update"
+  "actionUpdate": "Update",
+  "changeCategory": "Change aisle",
+  "chooseCategory": "Choose aisle"
 }

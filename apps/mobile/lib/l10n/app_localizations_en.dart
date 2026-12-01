@@ -556,4 +556,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionUpdate => 'Update';
+
+  @override
+  String get changeCategory => 'Change aisle';
+
+  @override
+  String get chooseCategory => 'Choose aisle';
 }

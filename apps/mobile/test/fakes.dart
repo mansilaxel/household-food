@@ -455,6 +455,12 @@ class FakeRecipeRepository extends RecipeRepository {
       TaxonomyItem(code: 'dairy_eggs', name: 'Dairy & Eggs'),
       TaxonomyItem(code: 'herbs_spices', name: 'Herbs & Spices'),
     ],
+    shoppingCategories: [
+      TaxonomyItem(code: 'produce', name: 'Produce'),
+      TaxonomyItem(code: 'dairy_eggs', name: 'Dairy & Eggs'),
+      TaxonomyItem(code: 'household_cleaning', name: 'Household & Cleaning'),
+      TaxonomyItem(code: 'other', name: 'Other'),
+    ],
     cuisines: [
       TaxonomyItem(code: 'belgian', name: 'Belgian'),
       TaxonomyItem(code: 'italian', name: 'Italian'),
@@ -931,6 +937,41 @@ class FakeShoppingRepository extends ShoppingRepository {
       source: old.source,
       sourceRefId: old.sourceRefId,
       isChecked: isChecked,
+      note: old.note,
+      version: old.version + 1,
+    );
+    items[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<ShoppingItem> updateCategory(
+    String accessToken,
+    String householdId,
+    String itemId,
+    String categoryCode,
+  ) async {
+    final idx = items.indexWhere((i) => i.id == itemId);
+    final old = items[idx];
+    final catName = switch (categoryCode) {
+      'household_cleaning' => 'Household & Cleaning',
+      'dairy_eggs' => 'Dairy & Eggs',
+      'produce' => 'Produce',
+      _ => 'Other',
+    };
+    final updated = ShoppingItem(
+      id: old.id,
+      shoppingListId: old.shoppingListId,
+      ingredientId: old.ingredientId,
+      displayName: old.displayName,
+      categoryCode: categoryCode,
+      categoryName: catName,
+      quantity: old.quantity,
+      unitCode: old.unitCode,
+      unitSymbol: old.unitSymbol,
+      source: old.source,
+      sourceRefId: old.sourceRefId,
+      isChecked: old.isChecked,
       note: old.note,
       version: old.version + 1,
     );

@@ -99,6 +99,15 @@ void main() {
       expect(find.text('Paper towels'), findsOneWidget);
       expect(find.text('Manual'), findsOneWidget);
 
+      // Change aisle of Paper towels to Household & Cleaning.
+      await tester.tap(find.byType(PopupMenuButton<String>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change aisle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Household & Cleaning'));
+      await tester.pumpAndSettle();
+      expect(find.text('Household & Cleaning'), findsOneWidget);
+
       // Check off Milk.
       await tester.tap(find.text('Milk'));
       await tester.pumpAndSettle();

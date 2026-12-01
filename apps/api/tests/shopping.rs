@@ -321,3 +321,81 @@ async fn restricted_member_can_check_items_but_cannot_edit_or_complete(pool: PgP
     .await;
     assert_eq!(status, StatusCode::FORBIDDEN);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn manual_items_auto_categorize_via_hints_ingredients_and_household_learning(pool: PgPool) {
+    let app = test_app(pool);
+    let owner = register_user(&app, "catowner@example.com", "Owner").await;
+    let household = create_household(&app, &owner, "Home").await;
+
+    // Non-food hint in Dutch ("WC-papier") -> household_cleaning.
+    let (status, wc) = send(
+        &app,
+        Method::POST,
+        &format!("/api/v1/households/{household}/shopping-list/items"),
+        Some(&owner),
+        Some(json!({ "display_name": "WC-papier" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(wc["category_code"], "household_cleaning");
+
+    // Soft ingredient match in French ("Tomates") -> produce (mapped from vegetables).
+    let (status, tomatoes) = send(
+        &app,
+        Method::POST,
+        &format!("/api/v1/households/{household}/shopping-list/items"),
+        Some(&owner),
+        Some(json!({ "display_name": "Tomates" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(tomatoes["category_code"], "produce");
+    assert!(tomatoes["ingredient_id"].is_null());
+
+    // Unknown local brand ("Speculoos Spread") starts in other, then user moves it to baking.
+    let (status, spread) = send(
+        &app,
+        Method::POST,
+        &format!("/api/v1/households/{household}/shopping-list/items"),
+        Some(&owner),
+        Some(json!({ "display_name": "Speculoos Spread" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(spread["category_code"], "other");
+    let spread_id = spread["id"].as_str().unwrap();
+
+    let (status, moved) = send(
+        &app,
+        Method::PATCH,
+        &format!("/api/v1/households/{household}/shopping-list/items/{spread_id}"),
+        Some(&owner),
+        Some(json!({ "category_code": "baking" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(moved["category_code"], "baking");
+
+    // Complete list, then re-add "speculoos spread" -> household memory puts it straight in baking!
+    let (status, _) = send(
+        &app,
+        Method::POST,
+        &format!("/api/v1/households/{household}/shopping-list/complete"),
+        Some(&owner),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, learned) = send(
+        &app,
+        Method::POST,
+        &format!("/api/v1/households/{household}/shopping-list/items"),
+        Some(&owner),
+        Some(json!({ "display_name": "speculoos spread" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(learned["category_code"], "baking");
+}

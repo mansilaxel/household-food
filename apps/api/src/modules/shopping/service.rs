@@ -170,7 +170,7 @@ async fn load_list_items(
             si.created_at,
             si.updated_at
         FROM shopping_list_items si
-        JOIN ingredient_categories ic ON ic.code = si.category_code
+        JOIN shopping_categories ic ON ic.code = si.category_code
         LEFT JOIN ingredients i ON i.id = si.ingredient_id
         LEFT JOIN units u ON u.code = si.unit_code
         WHERE si.household_id = $1
@@ -222,7 +222,7 @@ async fn load_single_item(
             si.created_at,
             si.updated_at
         FROM shopping_list_items si
-        JOIN ingredient_categories ic ON ic.code = si.category_code
+        JOIN shopping_categories ic ON ic.code = si.category_code
         LEFT JOIN ingredients i ON i.id = si.ingredient_id
         LEFT JOIN units u ON u.code = si.unit_code
         WHERE si.household_id = $1
@@ -268,6 +268,132 @@ pub async fn get_active_list(
     })
 }
 
+fn normalize_term(raw: &str) -> String {
+    raw.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
+}
+
+fn candidate_terms(normalized: &str) -> Vec<String> {
+    let mut terms = vec![normalized.to_string()];
+    if normalized.len() > 3 && normalized.ends_with('s') {
+        terms.push(normalized[..normalized.len() - 1].to_string());
+    }
+    if normalized.len() > 4 && normalized.ends_with("en") {
+        terms.push(normalized[..normalized.len() - 2].to_string());
+    }
+    terms
+}
+
+async fn save_household_category_default(
+    tx: &mut Transaction<'_, Postgres>,
+    household_id: Uuid,
+    display_name: &str,
+    category_code: &str,
+) -> Result<(), AppError> {
+    let normalized = normalize_term(display_name);
+    if normalized.is_empty() {
+        return Ok(());
+    }
+    sqlx::query(
+        r#"
+        INSERT INTO household_shopping_item_defaults (
+            household_id,
+            normalized_name,
+            shopping_category_code
+        )
+        VALUES ($1, $2, $3)
+        ON CONFLICT (household_id, normalized_name)
+        DO UPDATE SET
+            shopping_category_code = EXCLUDED.shopping_category_code,
+            updated_at = now()
+        "#,
+    )
+    .bind(household_id)
+    .bind(&normalized)
+    .bind(category_code)
+    .execute(&mut **tx)
+    .await
+    .map_err(|e| database_error("save household shopping category default", e))?;
+    Ok(())
+}
+
+async fn resolve_manual_category(
+    tx: &mut Transaction<'_, Postgres>,
+    household_id: Uuid,
+    display_name: &str,
+) -> Result<String, AppError> {
+    let normalized = normalize_term(display_name);
+    if normalized.is_empty() {
+        return Ok("other".to_string());
+    }
+    let candidates = candidate_terms(&normalized);
+
+    // Layer 1: Household learned memory (exact match first).
+    if let Some(code) = sqlx::query_scalar::<_, String>(
+        r#"
+        SELECT shopping_category_code
+        FROM household_shopping_item_defaults
+        WHERE household_id = $1 AND normalized_name = ANY($2)
+        LIMIT 1
+        "#,
+    )
+    .bind(household_id)
+    .bind(&candidates)
+    .fetch_optional(&mut **tx)
+    .await
+    .map_err(|e| database_error("lookup household shopping default", e))?
+    {
+        return Ok(code);
+    }
+
+    // Layer 2: Global curated shopping hints (EN/NL/FR, food + non-food).
+    if let Some(code) = sqlx::query_scalar::<_, String>(
+        r#"
+        SELECT shopping_category_code
+        FROM shopping_item_hints
+        WHERE normalized_term = ANY($1)
+        LIMIT 1
+        "#,
+    )
+    .bind(&candidates)
+    .fetch_optional(&mut **tx)
+    .await
+    .map_err(|e| database_error("lookup global shopping hint", e))?
+    {
+        return Ok(code);
+    }
+
+    // Layer 3: Soft match against ingredient catalog (EN/NL/FR) -> mapped aisle.
+    if let Some(code) = sqlx::query_scalar::<_, String>(
+        r#"
+        SELECT ic.shopping_category_code
+        FROM ingredients i
+        JOIN ingredient_categories ic ON ic.code = i.category_code
+        WHERE (i.household_id IS NULL OR i.household_id = $1)
+          AND i.archived_at IS NULL
+          AND (
+              lower(i.name_en) = ANY($2)
+              OR lower(COALESCE(i.name_nl, '')) = ANY($2)
+              OR lower(COALESCE(i.name_fr, '')) = ANY($2)
+          )
+        ORDER BY (i.household_id IS NOT NULL) DESC
+        LIMIT 1
+        "#,
+    )
+    .bind(household_id)
+    .bind(&candidates)
+    .fetch_optional(&mut **tx)
+    .await
+    .map_err(|e| database_error("lookup ingredient category hint", e))?
+    {
+        return Ok(code);
+    }
+
+    Ok("other".to_string())
+}
+
 pub async fn create_item(
     pool: &PgPool,
     user_id: Uuid,
@@ -311,9 +437,10 @@ pub async fn create_item(
     {
         let ing = sqlx::query_as::<_, (String, String)>(
             r#"
-            SELECT name_en, category_code
-            FROM ingredients
-            WHERE id = $1 AND (household_id IS NULL OR household_id = $2)
+            SELECT i.name_en, ic.shopping_category_code
+            FROM ingredients i
+            JOIN ingredient_categories ic ON ic.code = i.category_code
+            WHERE i.id = $1 AND (i.household_id IS NULL OR i.household_id = $2)
             "#,
         )
         .bind(ing_id)
@@ -346,19 +473,30 @@ pub async fn create_item(
                 "Item name must be at most 160 characters.",
             ));
         }
-        (None, name.to_string(), "other".to_string())
+        let resolved = if input
+            .category_code
+            .as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .is_some()
+        {
+            "other".to_string()
+        } else {
+            resolve_manual_category(&mut tx, household_id, name).await?
+        };
+        (None, name.to_string(), resolved)
     };
 
-    let category_code = input
+    let explicit_category = input
         .category_code
         .as_deref()
         .map(str::trim)
-        .filter(|v| !v.is_empty())
-        .unwrap_or(&default_category)
-        .to_string();
+        .filter(|v| !v.is_empty());
+
+    let category_code = explicit_category.unwrap_or(&default_category).to_string();
 
     let cat_exists = sqlx::query_scalar::<_, bool>(
-        "SELECT EXISTS(SELECT 1 FROM ingredient_categories WHERE code = $1)",
+        "SELECT EXISTS(SELECT 1 FROM shopping_categories WHERE code = $1)",
     )
     .bind(&category_code)
     .fetch_one(&mut *tx)
@@ -367,8 +505,13 @@ pub async fn create_item(
     if !cat_exists {
         return Err(AppError::unprocessable(
             "invalid_category",
-            "Unknown ingredient category code.",
+            "Unknown shopping category code.",
         ));
+    }
+
+    if explicit_category.is_some() && ingredient_id.is_none() {
+        save_household_category_default(&mut tx, household_id, &display_name, &category_code)
+            .await?;
     }
 
     let unit_code = match input
@@ -511,11 +654,12 @@ pub async fn update_item(
         None => existing.display_name,
     };
 
+    let category_changed = input.category_code.is_some();
     let new_category = match input.category_code {
         Some(raw) => {
             let trimmed = raw.trim();
             let exists = sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM ingredient_categories WHERE code = $1)",
+                "SELECT EXISTS(SELECT 1 FROM shopping_categories WHERE code = $1)",
             )
             .bind(trimmed)
             .fetch_one(&mut *tx)
@@ -524,13 +668,17 @@ pub async fn update_item(
             if !exists {
                 return Err(AppError::unprocessable(
                     "invalid_category",
-                    "Unknown ingredient category code.",
+                    "Unknown shopping category code.",
                 ));
             }
             trimmed.to_string()
         }
         None => existing.category_code,
     };
+
+    if category_changed {
+        save_household_category_default(&mut tx, household_id, &new_name, &new_category).await?;
+    }
 
     let new_quantity = match input.quantity {
         Some(Some(qty)) => {
@@ -815,10 +963,10 @@ pub async fn generate(
                     i.name_en,
                     i.name_nl,
                     i.name_fr,
-                    i.category_code,
-                    ic.name_en AS cat_name_en,
-                    ic.name_nl AS cat_name_nl,
-                    ic.name_fr AS cat_name_fr,
+                    sc.code AS category_code,
+                    sc.name_en AS cat_name_en,
+                    sc.name_nl AS cat_name_nl,
+                    sc.name_fr AS cat_name_fr,
                     rvi.quantity,
                     rvi.unit_code,
                     u.symbol AS unit_symbol,
@@ -831,9 +979,10 @@ pub async fn generate(
                 JOIN recipe_version_ingredients rvi ON rvi.recipe_version_id = rv.id
                 JOIN ingredients i ON i.id = rvi.ingredient_id
                 JOIN ingredient_categories ic ON ic.code = i.category_code
+                JOIN shopping_categories sc ON sc.code = ic.shopping_category_code
                 JOIN units u ON u.code = rvi.unit_code
                 WHERE r.id = $1 AND r.household_id = $2
-                ORDER BY ic.sort_order ASC, i.name_en ASC
+                ORDER BY sc.sort_order ASC, i.name_en ASC
                 "#,
             )
             .bind(recipe_id)
@@ -871,10 +1020,10 @@ pub async fn generate(
                     i.name_en,
                     i.name_nl,
                     i.name_fr,
-                    i.category_code,
-                    ic.name_en AS cat_name_en,
-                    ic.name_nl AS cat_name_nl,
-                    ic.name_fr AS cat_name_fr,
+                    sc.code AS category_code,
+                    sc.name_en AS cat_name_en,
+                    sc.name_nl AS cat_name_nl,
+                    sc.name_fr AS cat_name_fr,
                     rvi.quantity,
                     rvi.unit_code,
                     u.symbol AS unit_symbol,
@@ -887,11 +1036,12 @@ pub async fn generate(
                 JOIN recipe_version_ingredients rvi ON rvi.recipe_version_id = rv.id
                 JOIN ingredients i ON i.id = rvi.ingredient_id
                 JOIN ingredient_categories ic ON ic.code = i.category_code
+                JOIN shopping_categories sc ON sc.code = ic.shopping_category_code
                 JOIN units u ON u.code = rvi.unit_code
                 WHERE pm.household_id = $1
                   AND pm.meal_date BETWEEN $2 AND $3
                   AND pm.status IN ('planned', 'cooking')
-                ORDER BY ic.sort_order ASC, i.name_en ASC
+                ORDER BY sc.sort_order ASC, i.name_en ASC
                 "#,
             )
             .bind(household_id)

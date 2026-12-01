@@ -171,5 +171,7 @@
   "sourceMealPlan": "Planning",
   "sourceRecipe": "Recette",
   "actionAdd": "Nouveau",
-  "actionUpdate": "Mise à jour"
+  "actionUpdate": "Mise à jour",
+  "changeCategory": "Changer de rayon",
+  "chooseCategory": "Choisir un rayon"
 }
