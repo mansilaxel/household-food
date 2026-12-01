@@ -412,4 +412,152 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get done => 'Klaar';
+
+  @override
+  String get tabPlan => 'Planning';
+
+  @override
+  String get tabShopping => 'Boodschappen';
+
+  @override
+  String get addPlannedMeal => 'Maaltijd plannen';
+
+  @override
+  String get planThisMeal => 'Plan deze maaltijd';
+
+  @override
+  String get pickRecipeOptional => 'Recept (optioneel)';
+
+  @override
+  String get adHocMealTitle => 'Naam van maaltijd';
+
+  @override
+  String get mealDate => 'Datum';
+
+  @override
+  String get notesOptional => 'Notities (optioneel)';
+
+  @override
+  String get noMealsPlanned => 'Geen maaltijden gepland deze week';
+
+  @override
+  String get noMealsPlannedHint =>
+      'Voeg een recept of snelle maaltijd toe om je week te plannen.';
+
+  @override
+  String get statusPlanned => 'Gepland';
+
+  @override
+  String get statusCooking => 'Aan het koken';
+
+  @override
+  String get statusCooked => 'Gekookt';
+
+  @override
+  String get statusSkipped => 'Overgeslagen';
+
+  @override
+  String get statusCancelled => 'Geannuleerd';
+
+  @override
+  String get startCooking => 'Start met koken';
+
+  @override
+  String get markCooked => 'Markeer als gekookt';
+
+  @override
+  String get skipMeal => 'Overslaan';
+
+  @override
+  String get cancelMeal => 'Annuleren';
+
+  @override
+  String get deleteMeal => 'Verwijderen';
+
+  @override
+  String get saveLeftoversPrompt => 'Restjes om bij te houden?';
+
+  @override
+  String get leftoverPortionsOptional => 'Aantal porties restjes (optioneel)';
+
+  @override
+  String get storageFridge => 'Koelkast';
+
+  @override
+  String get storageFreezer => 'Vriezer';
+
+  @override
+  String get storagePantry => 'Voorraadkast';
+
+  @override
+  String get leftoversTitle => 'Restjes';
+
+  @override
+  String get leftoverEat => 'Opgegeten';
+
+  @override
+  String get leftoverFreeze => 'Invriezen';
+
+  @override
+  String get leftoverDiscard => 'Weggooien';
+
+  @override
+  String portionsLabel(String count) {
+    return '$count porties';
+  }
+
+  @override
+  String get generateShoppingList => 'Boodschappenlijst maken';
+
+  @override
+  String get shoppingEmptyTitle => 'Boodschappenlijst is leeg';
+
+  @override
+  String get shoppingEmptyHint =>
+      'Voeg items toe of genereer ze vanuit je weekplanning.';
+
+  @override
+  String get addShoppingItemHint => 'Item toevoegen...';
+
+  @override
+  String get addItem => 'Toevoegen';
+
+  @override
+  String get completeShoppingList => 'Lijst afronden';
+
+  @override
+  String get completeShoppingConfirm =>
+      'Deze boodschappenlijst archiveren en een nieuwe starten?';
+
+  @override
+  String get shoppingListCompleted => 'Boodschappenlijst afgerond';
+
+  @override
+  String get generatePreviewTitle => 'Toevoegen vanuit weekplanning';
+
+  @override
+  String get generatePreviewEmpty =>
+      'Geen geplande recepten met ingrediënten in deze week.';
+
+  @override
+  String get generateApply => 'Toevoegen aan lijst';
+
+  @override
+  String get generatedItemsAdded =>
+      'Boodschappenlijst bijgewerkt vanuit weekplanning';
+
+  @override
+  String get sourceManual => 'Handmatig';
+
+  @override
+  String get sourceMealPlan => 'Weekplanning';
+
+  @override
+  String get sourceRecipe => 'Recept';
+
+  @override
+  String get actionAdd => 'Nieuw';
+
+  @override
+  String get actionUpdate => 'Bijwerken';
 }

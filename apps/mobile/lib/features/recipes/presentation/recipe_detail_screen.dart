@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../household/domain/household_models.dart';
+import '../../planning/data/planning_repository.dart';
+import '../../planning/presentation/plan_tab.dart';
 import '../data/recipe_repository.dart';
 import '../domain/recipe_models.dart';
 import 'recipe_editor_screen.dart';
@@ -112,6 +115,43 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
     }
   }
 
+  Future<void> _planRecipe(RecipeDetail recipe) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    try {
+      await ref.read(authControllerProvider.notifier).runAuthenticated((token) {
+        return ref
+            .read(planningRepositoryProvider)
+            .createPlannedMeal(
+              token,
+              widget.household.id,
+              mealDate: formatIsoDate(picked),
+              recipeId: recipe.id,
+              servings: recipe.servings,
+            );
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('${l10n.statusPlanned}: ${recipe.title}')),
+          );
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -123,6 +163,11 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
         title: Text(recipe?.title ?? l10n.tabRecipes),
         actions: [
           if (_canEdit && recipe != null) ...[
+            IconButton(
+              tooltip: l10n.planThisMeal,
+              onPressed: () => _planRecipe(recipe),
+              icon: const Icon(Icons.event_available_outlined),
+            ),
             IconButton(
               tooltip: l10n.editRecipe,
               onPressed: _edit,

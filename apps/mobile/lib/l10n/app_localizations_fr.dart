@@ -415,4 +415,151 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get done => 'Terminé';
+
+  @override
+  String get tabPlan => 'Planning';
+
+  @override
+  String get tabShopping => 'Courses';
+
+  @override
+  String get addPlannedMeal => 'Planifier un repas';
+
+  @override
+  String get planThisMeal => 'Planifier ce repas';
+
+  @override
+  String get pickRecipeOptional => 'Recette (optionnel)';
+
+  @override
+  String get adHocMealTitle => 'Nom du repas';
+
+  @override
+  String get mealDate => 'Date';
+
+  @override
+  String get notesOptional => 'Notes (optionnel)';
+
+  @override
+  String get noMealsPlanned => 'Aucun repas planifié cette semaine';
+
+  @override
+  String get noMealsPlannedHint =>
+      'Ajoutez une recette ou un repas rapide pour planifier votre semaine.';
+
+  @override
+  String get statusPlanned => 'Planifié';
+
+  @override
+  String get statusCooking => 'En cours';
+
+  @override
+  String get statusCooked => 'Cuisiné';
+
+  @override
+  String get statusSkipped => 'Passé';
+
+  @override
+  String get statusCancelled => 'Annulé';
+
+  @override
+  String get startCooking => 'Commencer';
+
+  @override
+  String get markCooked => 'Marquer cuisiné';
+
+  @override
+  String get skipMeal => 'Passer';
+
+  @override
+  String get cancelMeal => 'Annuler';
+
+  @override
+  String get deleteMeal => 'Supprimer';
+
+  @override
+  String get saveLeftoversPrompt => 'Des restes à suivre ?';
+
+  @override
+  String get leftoverPortionsOptional => 'Portions restantes (optionnel)';
+
+  @override
+  String get storageFridge => 'Frigo';
+
+  @override
+  String get storageFreezer => 'Congélateur';
+
+  @override
+  String get storagePantry => 'Garde-manger';
+
+  @override
+  String get leftoversTitle => 'Restes';
+
+  @override
+  String get leftoverEat => 'Mangé';
+
+  @override
+  String get leftoverFreeze => 'Congeler';
+
+  @override
+  String get leftoverDiscard => 'Jeter';
+
+  @override
+  String portionsLabel(String count) {
+    return '$count portions';
+  }
+
+  @override
+  String get generateShoppingList => 'Générer la liste de courses';
+
+  @override
+  String get shoppingEmptyTitle => 'La liste de courses est vide';
+
+  @override
+  String get shoppingEmptyHint =>
+      'Ajoutez des articles ou générez-les depuis votre planning.';
+
+  @override
+  String get addShoppingItemHint => 'Ajouter un article...';
+
+  @override
+  String get addItem => 'Ajouter';
+
+  @override
+  String get completeShoppingList => 'Terminer la liste';
+
+  @override
+  String get completeShoppingConfirm =>
+      'Archiver cette liste de courses et en démarrer une nouvelle ?';
+
+  @override
+  String get shoppingListCompleted => 'Liste de courses terminée';
+
+  @override
+  String get generatePreviewTitle => 'Ajouter depuis le planning';
+
+  @override
+  String get generatePreviewEmpty =>
+      'Aucune recette planifiée avec ingrédients cette semaine.';
+
+  @override
+  String get generateApply => 'Ajouter à la liste';
+
+  @override
+  String get generatedItemsAdded => 'Liste mise à jour depuis le planning';
+
+  @override
+  String get sourceManual => 'Manuel';
+
+  @override
+  String get sourceMealPlan => 'Planning';
+
+  @override
+  String get sourceRecipe => 'Recette';
+
+  @override
+  String get actionAdd => 'Nouveau';
+
+  @override
+  String get actionUpdate => 'Mise à jour';
 }

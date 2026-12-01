@@ -849,6 +849,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get done;
+
+  /// No description provided for @tabPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get tabPlan;
+
+  /// No description provided for @tabShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get tabShopping;
+
+  /// No description provided for @addPlannedMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a meal'**
+  String get addPlannedMeal;
+
+  /// No description provided for @planThisMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan this meal'**
+  String get planThisMeal;
+
+  /// No description provided for @pickRecipeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe (optional)'**
+  String get pickRecipeOptional;
+
+  /// No description provided for @adHocMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal name'**
+  String get adHocMealTitle;
+
+  /// No description provided for @mealDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get mealDate;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get notesOptional;
+
+  /// No description provided for @noMealsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals planned this week'**
+  String get noMealsPlanned;
+
+  /// No description provided for @noMealsPlannedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a recipe or quick meal to start planning your week.'**
+  String get noMealsPlannedHint;
+
+  /// No description provided for @statusPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get statusPlanned;
+
+  /// No description provided for @statusCooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking'**
+  String get statusCooking;
+
+  /// No description provided for @statusCooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked'**
+  String get statusCooked;
+
+  /// No description provided for @statusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get statusSkipped;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @startCooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Start cooking'**
+  String get startCooking;
+
+  /// No description provided for @markCooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark cooked'**
+  String get markCooked;
+
+  /// No description provided for @skipMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipMeal;
+
+  /// No description provided for @cancelMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelMeal;
+
+  /// No description provided for @deleteMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteMeal;
+
+  /// No description provided for @saveLeftoversPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Any leftovers to track?'**
+  String get saveLeftoversPrompt;
+
+  /// No description provided for @leftoverPortionsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftover portions (optional)'**
+  String get leftoverPortionsOptional;
+
+  /// No description provided for @storageFridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridge'**
+  String get storageFridge;
+
+  /// No description provided for @storageFreezer.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezer'**
+  String get storageFreezer;
+
+  /// No description provided for @storagePantry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry'**
+  String get storagePantry;
+
+  /// No description provided for @leftoversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftovers'**
+  String get leftoversTitle;
+
+  /// No description provided for @leftoverEat.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten'**
+  String get leftoverEat;
+
+  /// No description provided for @leftoverFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze'**
+  String get leftoverFreeze;
+
+  /// No description provided for @leftoverDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get leftoverDiscard;
+
+  /// No description provided for @portionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} portions'**
+  String portionsLabel(String count);
+
+  /// No description provided for @generateShoppingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate shopping list'**
+  String get generateShoppingList;
+
+  /// No description provided for @shoppingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list is empty'**
+  String get shoppingEmptyTitle;
+
+  /// No description provided for @shoppingEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items manually or generate them from your meal plan.'**
+  String get shoppingEmptyHint;
+
+  /// No description provided for @addShoppingItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item...'**
+  String get addShoppingItemHint;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addItem;
+
+  /// No description provided for @completeShoppingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete list'**
+  String get completeShoppingList;
+
+  /// No description provided for @completeShoppingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this shopping list and start a fresh one?'**
+  String get completeShoppingConfirm;
+
+  /// No description provided for @shoppingListCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list completed'**
+  String get shoppingListCompleted;
+
+  /// No description provided for @generatePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from meal plan'**
+  String get generatePreviewTitle;
+
+  /// No description provided for @generatePreviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No planned recipes with ingredients in this week.'**
+  String get generatePreviewEmpty;
+
+  /// No description provided for @generateApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get generateApply;
+
+  /// No description provided for @generatedItemsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list updated from meal plan'**
+  String get generatedItemsAdded;
+
+  /// No description provided for @sourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get sourceManual;
+
+  /// No description provided for @sourceMealPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan'**
+  String get sourceMealPlan;
+
+  /// No description provided for @sourceRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe'**
+  String get sourceRecipe;
+
+  /// No description provided for @actionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get actionAdd;
+
+  /// No description provided for @actionUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get actionUpdate;
 }
 
 class _AppLocalizationsDelegate

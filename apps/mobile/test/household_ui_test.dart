@@ -83,7 +83,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Lands directly in Recipes with clean AppBar (no household list/subtitle).
-      expect(find.text('Recipes'), findsOneWidget);
+      expect(find.text('Recipes'), findsWidgets);
       expect(find.byTooltip('Household'), findsOneWidget);
       expect(find.byTooltip('Settings'), findsOneWidget);
       expect(householdRepo.households.first.timezone, 'Europe/Brussels');
@@ -167,7 +167,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Lands directly on Recipes, not a household list.
-      expect(find.text('Recipes'), findsOneWidget);
+      expect(find.text('Recipes'), findsWidgets);
 
       // Open Household menu.
       await tester.tap(find.byTooltip('Household'));
@@ -352,6 +352,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(authRepo.refreshCount, 1);
-    expect(find.text('Recipes'), findsOneWidget);
+    expect(find.text('Recipes'), findsWidgets);
   });
 }

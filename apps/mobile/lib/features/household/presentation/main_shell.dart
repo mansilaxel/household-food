@@ -5,18 +5,26 @@ import '../../../core/l10n/error_l10n.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
 import '../../auth/presentation/account_screen.dart';
+import '../../planning/presentation/plan_tab.dart';
 import '../../recipes/presentation/recipes_tab.dart';
 import 'household_controller.dart';
 import 'household_onboarding_screen.dart';
 import 'household_settings_screen.dart';
 
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({required this.session, super.key});
 
   final AuthSession session;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final householdsAsync = ref.watch(householdControllerProvider);
     final activeHousehold = ref.watch(activeHouseholdProvider);
     final l10n = AppLocalizations.of(context);
@@ -35,7 +43,7 @@ class MainShell extends ConsumerWidget {
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => AccountScreen(session: session),
+                    builder: (_) => AccountScreen(session: widget.session),
                   ),
                 );
               },
@@ -50,19 +58,40 @@ class MainShell extends ConsumerWidget {
       ),
       data: (households) {
         if (households.isEmpty || activeHousehold == null) {
-          return HouseholdOnboardingScreen(session: session);
+          return HouseholdOnboardingScreen(session: widget.session);
         }
+
+        final title = switch (_selectedIndex) {
+          1 => l10n.tabPlan,
+          2 => l10n.tabShopping,
+          _ => l10n.tabRecipes,
+        };
+
+        final body = switch (_selectedIndex) {
+          1 => PlanTab(
+            key: ValueKey('plan-${activeHousehold.id}'),
+            session: widget.session,
+            household: activeHousehold,
+          ),
+          2 => Center(child: Text(l10n.tabShopping)),
+          _ => RecipesTab(
+            key: ValueKey('recipes-${activeHousehold.id}'),
+            session: widget.session,
+            household: activeHousehold,
+          ),
+        };
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(l10n.tabRecipes),
+            title: Text(title),
             actions: [
               IconButton(
                 tooltip: l10n.householdSection,
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => HouseholdSettingsScreen(session: session),
+                      builder: (_) =>
+                          HouseholdSettingsScreen(session: widget.session),
                     ),
                   );
                 },
@@ -73,7 +102,7 @@ class MainShell extends ConsumerWidget {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => AccountScreen(session: session),
+                      builder: (_) => AccountScreen(session: widget.session),
                     ),
                   );
                 },
@@ -81,10 +110,29 @@ class MainShell extends ConsumerWidget {
               ),
             ],
           ),
-          body: RecipesTab(
-            key: ValueKey(activeHousehold.id),
-            session: session,
-            household: activeHousehold,
+          body: body,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() => _selectedIndex = index);
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
+                label: l10n.tabRecipes,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.calendar_today_outlined),
+                selectedIcon: const Icon(Icons.calendar_today),
+                label: l10n.tabPlan,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.shopping_cart_outlined),
+                selectedIcon: const Icon(Icons.shopping_cart),
+                label: l10n.tabShopping,
+              ),
+            ],
           ),
         );
       },

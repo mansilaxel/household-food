@@ -13,6 +13,8 @@ import 'package:household_food/features/auth/domain/auth_models.dart';
 import 'package:household_food/features/household/data/household_repository.dart';
 import 'package:household_food/features/household/domain/household_models.dart';
 import 'package:household_food/features/household/presentation/household_controller.dart';
+import 'package:household_food/features/planning/data/planning_repository.dart';
+import 'package:household_food/features/planning/domain/planning_models.dart';
 import 'package:household_food/features/recipes/data/recipe_repository.dart';
 import 'package:household_food/features/recipes/domain/recipe_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -702,10 +704,160 @@ class FakeActiveHouseholdStore implements ActiveHouseholdStore {
   }
 }
 
+class FakePlanningRepository extends PlanningRepository {
+  FakePlanningRepository({
+    List<PlannedMeal>? meals,
+    List<LeftoverItem>? leftovers,
+  }) : meals = List.of(meals ?? const []),
+       leftovers = List.of(leftovers ?? const []),
+       super(ApiClient(baseUrl: Uri.parse('http://localhost:8080')));
+
+  final List<PlannedMeal> meals;
+  final List<LeftoverItem> leftovers;
+  int _seq = 1;
+
+  @override
+  Future<MealPlanWeek> getMealPlan(
+    String accessToken,
+    String householdId, {
+    required String from,
+    required String to,
+  }) async {
+    return MealPlanWeek(from: from, to: to, meals: List.of(meals));
+  }
+
+  @override
+  Future<PlannedMeal> createPlannedMeal(
+    String accessToken,
+    String householdId, {
+    required String mealDate,
+    String? mealFamilyCode,
+    String? recipeId,
+    String? title,
+    int? servings,
+    String notes = '',
+  }) async {
+    final created = PlannedMeal(
+      id: 'meal-${_seq++}',
+      mealPlanId: 'plan-1',
+      mealDate: mealDate,
+      mealFamilyCode: mealFamilyCode,
+      recipeId: recipeId,
+      recipeVersionId: recipeId != null ? 'ver-$recipeId' : null,
+      recipeVersionNumber: recipeId != null ? 1 : null,
+      title: title ?? 'Planned Recipe',
+      servings: servings ?? 2,
+      notes: notes,
+      status: 'planned',
+      sortOrder: 0,
+      preparedMealId: null,
+      conflictingAllergens: const [],
+      hasAllergenConflict: false,
+    );
+    meals.add(created);
+    return created;
+  }
+
+  @override
+  Future<PlannedMeal> updatePlannedMeal(
+    String accessToken,
+    String householdId,
+    String mealId, {
+    String? status,
+    int? servings,
+    String? notes,
+    String? leftoverPortions,
+    String? leftoverStorageLocation,
+    String? leftoverUseBy,
+  }) async {
+    final idx = meals.indexWhere((m) => m.id == mealId);
+    final old = meals[idx];
+    final nextStatus = status ?? old.status;
+    final preparedId = nextStatus == 'cooked'
+        ? (old.preparedMealId ?? 'prep-$mealId')
+        : old.preparedMealId;
+    final updated = PlannedMeal(
+      id: old.id,
+      mealPlanId: old.mealPlanId,
+      mealDate: old.mealDate,
+      mealFamilyCode: old.mealFamilyCode,
+      recipeId: old.recipeId,
+      recipeVersionId: old.recipeVersionId,
+      recipeVersionNumber: old.recipeVersionNumber,
+      title: old.title,
+      servings: servings ?? old.servings,
+      notes: notes ?? old.notes,
+      status: nextStatus,
+      sortOrder: old.sortOrder,
+      preparedMealId: preparedId,
+      conflictingAllergens: old.conflictingAllergens,
+      hasAllergenConflict: old.hasAllergenConflict,
+    );
+    meals[idx] = updated;
+    if (nextStatus == 'cooked' && leftoverPortions != null) {
+      leftovers.add(
+        LeftoverItem(
+          id: 'left-${_seq++}',
+          preparedMealId: preparedId!,
+          title: updated.title,
+          portions: leftoverPortions,
+          storageLocation: leftoverStorageLocation ?? 'fridge',
+          useBy: leftoverUseBy,
+          status: leftoverStorageLocation == 'freezer' ? 'frozen' : 'available',
+        ),
+      );
+    }
+    return updated;
+  }
+
+  @override
+  Future<void> deletePlannedMeal(
+    String accessToken,
+    String householdId,
+    String mealId,
+  ) async {
+    meals.removeWhere((m) => m.id == mealId);
+  }
+
+  @override
+  Future<List<LeftoverItem>> listLeftovers(
+    String accessToken,
+    String householdId,
+  ) async {
+    return leftovers
+        .where((l) => l.status == 'available' || l.status == 'frozen')
+        .toList();
+  }
+
+  @override
+  Future<LeftoverItem> updateLeftover(
+    String accessToken,
+    String householdId,
+    String leftoverId, {
+    String? status,
+    String? storageLocation,
+  }) async {
+    final idx = leftovers.indexWhere((l) => l.id == leftoverId);
+    final old = leftovers[idx];
+    final updated = LeftoverItem(
+      id: old.id,
+      preparedMealId: old.preparedMealId,
+      title: old.title,
+      portions: old.portions,
+      storageLocation: storageLocation ?? old.storageLocation,
+      useBy: old.useBy,
+      status: status ?? old.status,
+    );
+    leftovers[idx] = updated;
+    return updated;
+  }
+}
+
 Widget buildTestApp({
   required FakeAuthRepository authRepo,
   FakeHouseholdRepository? householdRepo,
   FakeRecipeRepository? recipeRepo,
+  FakePlanningRepository? planningRepo,
   String deviceTimezone = 'Europe/Brussels',
   String? initialLocaleCode,
   String? initialActiveHouseholdId,
@@ -727,6 +879,9 @@ Widget buildTestApp({
       ),
       recipeRepositoryProvider.overrideWithValue(
         recipeRepo ?? FakeRecipeRepository(),
+      ),
+      planningRepositoryProvider.overrideWithValue(
+        planningRepo ?? FakePlanningRepository(),
       ),
     ],
     child: const HouseholdFoodApp(),

@@ -409,4 +409,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get tabPlan => 'Plan';
+
+  @override
+  String get tabShopping => 'Shopping';
+
+  @override
+  String get addPlannedMeal => 'Plan a meal';
+
+  @override
+  String get planThisMeal => 'Plan this meal';
+
+  @override
+  String get pickRecipeOptional => 'Recipe (optional)';
+
+  @override
+  String get adHocMealTitle => 'Meal name';
+
+  @override
+  String get mealDate => 'Date';
+
+  @override
+  String get notesOptional => 'Notes (optional)';
+
+  @override
+  String get noMealsPlanned => 'No meals planned this week';
+
+  @override
+  String get noMealsPlannedHint =>
+      'Add a recipe or quick meal to start planning your week.';
+
+  @override
+  String get statusPlanned => 'Planned';
+
+  @override
+  String get statusCooking => 'Cooking';
+
+  @override
+  String get statusCooked => 'Cooked';
+
+  @override
+  String get statusSkipped => 'Skipped';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get startCooking => 'Start cooking';
+
+  @override
+  String get markCooked => 'Mark cooked';
+
+  @override
+  String get skipMeal => 'Skip';
+
+  @override
+  String get cancelMeal => 'Cancel';
+
+  @override
+  String get deleteMeal => 'Delete';
+
+  @override
+  String get saveLeftoversPrompt => 'Any leftovers to track?';
+
+  @override
+  String get leftoverPortionsOptional => 'Leftover portions (optional)';
+
+  @override
+  String get storageFridge => 'Fridge';
+
+  @override
+  String get storageFreezer => 'Freezer';
+
+  @override
+  String get storagePantry => 'Pantry';
+
+  @override
+  String get leftoversTitle => 'Leftovers';
+
+  @override
+  String get leftoverEat => 'Eaten';
+
+  @override
+  String get leftoverFreeze => 'Freeze';
+
+  @override
+  String get leftoverDiscard => 'Discard';
+
+  @override
+  String portionsLabel(String count) {
+    return '$count portions';
+  }
+
+  @override
+  String get generateShoppingList => 'Generate shopping list';
+
+  @override
+  String get shoppingEmptyTitle => 'Shopping list is empty';
+
+  @override
+  String get shoppingEmptyHint =>
+      'Add items manually or generate them from your meal plan.';
+
+  @override
+  String get addShoppingItemHint => 'Add an item...';
+
+  @override
+  String get addItem => 'Add';
+
+  @override
+  String get completeShoppingList => 'Complete list';
+
+  @override
+  String get completeShoppingConfirm =>
+      'Archive this shopping list and start a fresh one?';
+
+  @override
+  String get shoppingListCompleted => 'Shopping list completed';
+
+  @override
+  String get generatePreviewTitle => 'Add from meal plan';
+
+  @override
+  String get generatePreviewEmpty =>
+      'No planned recipes with ingredients in this week.';
+
+  @override
+  String get generateApply => 'Add to list';
+
+  @override
+  String get generatedItemsAdded => 'Shopping list updated from meal plan';
+
+  @override
+  String get sourceManual => 'Manual';
+
+  @override
+  String get sourceMealPlan => 'Meal plan';
+
+  @override
+  String get sourceRecipe => 'Recipe';
+
+  @override
+  String get actionAdd => 'New';
+
+  @override
+  String get actionUpdate => 'Update';
 }
