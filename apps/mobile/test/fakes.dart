@@ -889,6 +889,45 @@ class FakeShoppingRepository extends ShoppingRepository {
   }
 
   @override
+  Future<List<ShoppingSuggestion>> suggestItems(
+    String accessToken,
+    String householdId,
+    String query,
+  ) async {
+    final q = query.toLowerCase();
+    const catalog = [
+      ShoppingSuggestion(
+        displayName: 'Chicken breast',
+        ingredientId: 'ing-chicken',
+        categoryCode: 'meat_poultry',
+        categoryName: 'Meat & Poultry',
+        defaultUnitCode: 'g',
+      ),
+      ShoppingSuggestion(
+        displayName: 'Milk',
+        ingredientId: 'ing-milk',
+        categoryCode: 'dairy_eggs',
+        categoryName: 'Dairy & Eggs',
+        defaultUnitCode: 'ml',
+      ),
+      ShoppingSuggestion(
+        displayName: 'WC-papier',
+        ingredientId: null,
+        categoryCode: 'household_cleaning',
+        categoryName: 'Household & Cleaning',
+        defaultUnitCode: null,
+      ),
+    ];
+    return catalog
+        .where(
+          (s) =>
+              s.displayName.toLowerCase().contains(q) ||
+              (q.contains('kip') && s.displayName == 'Chicken breast'),
+        )
+        .toList();
+  }
+
+  @override
   Future<ShoppingItem> addItem(
     String accessToken,
     String householdId, {

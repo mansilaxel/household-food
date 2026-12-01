@@ -90,6 +90,21 @@ pub struct GeneratedItemPreview {
     pub action: String,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct ShoppingSuggestionQuery {
+    #[serde(default)]
+    pub q: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ShoppingSuggestionDto {
+    pub display_name: String,
+    pub ingredient_id: Option<Uuid>,
+    pub category_code: String,
+    pub category_name: String,
+    pub default_unit_code: Option<String>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct GenerateShoppingListResponse {
     pub preview: bool,

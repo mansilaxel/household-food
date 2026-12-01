@@ -8,6 +8,28 @@ import 'package:material_ui/material_ui.dart';
 import 'fakes.dart';
 
 void main() {
+  test('parseShoppingInput derives quantity and unit cleanly', () {
+    final p1 = parseShoppingInput('4 kip');
+    expect(p1.quantity, '4');
+    expect(p1.unitCode, 'pcs');
+    expect(p1.term, 'kip');
+
+    final p2 = parseShoppingInput('500g pasta');
+    expect(p2.quantity, '500');
+    expect(p2.unitCode, 'g');
+    expect(p2.term, 'pasta');
+
+    final p3 = parseShoppingInput('1,5 L melk');
+    expect(p3.quantity, '1.5');
+    expect(p3.unitCode, 'l');
+    expect(p3.term, 'melk');
+
+    final p4 = parseShoppingInput('WC-papier');
+    expect(p4.quantity, isNull);
+    expect(p4.unitCode, isNull);
+    expect(p4.term, 'WC-papier');
+  });
+
   testWidgets(
     'generates shopping list from Plan tab preview, adds manual item, checks off, and completes list',
     (tester) async {
@@ -95,34 +117,39 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 
-      // Add a manual item via consistent FAB + sheet.
+      // Add a manual item via consistent FAB + rapid-add sheet.
       await tester.tap(find.text('Add item'));
       await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Paper towels');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add: Paper towels'));
+      await tester.pumpAndSettle();
+
+      // Sheet stays open for rapid-adding: type "4 kip" -> pulls up Chicken breast.
+      await tester.enterText(find.byType(TextField), '4 kip');
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.text('4 Chicken breast'), findsOneWidget);
+
+      // Tap ... to customize details (e.g. note "fresh"), then Add.
+      await tester.tap(find.byIcon(Icons.more_horiz).first);
+      await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Add an item...'),
-        'Paper towels',
+        find.widgetWithText(TextField, 'Notes (optional)'),
+        'fresh',
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+
+      // Close rapid-add sheet.
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       expect(find.text('Paper towels'), findsOneWidget);
-      expect(find.text('Manual'), findsOneWidget);
-
-      // Verify smart autocomplete shows ingredient suggestion when typing.
-      await tester.tap(find.text('Add item'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Add an item...'),
-        'Mil',
+      expect(
+        shoppingRepo.items.any((i) => i.quantity == '4' && i.note == 'fresh'),
+        isTrue,
       );
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(ActionChip, 'Milk'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ActionChip, 'Milk'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
-      await tester.pumpAndSettle();
-      expect(shoppingRepo.items.any((i) => i.ingredientId != null), isTrue);
 
       // Change aisle of Paper towels to Household & Cleaning.
       await tester.tap(find.byType(PopupMenuButton<String>).last);

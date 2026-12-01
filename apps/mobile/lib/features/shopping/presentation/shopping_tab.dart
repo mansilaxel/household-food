@@ -97,7 +97,7 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
   }
 
   Future<void> _openAddItemSheet() async {
-    final added = await showModalBottomSheet<bool>(
+    final addedAny = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -105,9 +105,10 @@ class _ShoppingTabState extends ConsumerState<ShoppingTab> {
       builder: (_) => _AddShoppingItemSheet(
         householdId: widget.household.id,
         metadata: _metadata,
+        onItemAdded: _load,
       ),
     );
-    if (added == true) {
+    if (addedAny == true) {
       await _load();
     }
   }
@@ -424,10 +425,12 @@ class _AddShoppingItemSheet extends ConsumerStatefulWidget {
   const _AddShoppingItemSheet({
     required this.householdId,
     required this.metadata,
+    required this.onItemAdded,
   });
 
   final String householdId;
   final CatalogMetadata? metadata;
+  final VoidCallback onItemAdded;
 
   @override
   ConsumerState<_AddShoppingItemSheet> createState() =>
@@ -435,88 +438,64 @@ class _AddShoppingItemSheet extends ConsumerStatefulWidget {
 }
 
 class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
-  final _nameController = TextEditingController();
-  final _qtyController = TextEditingController();
-  final _noteController = TextEditingController();
+  final _inputController = TextEditingController();
+  final _focusNode = FocusNode();
 
-  List<IngredientItem> _suggestions = const [];
-  IngredientItem? _selectedIngredient;
-  String? _unitCode;
-  String? _categoryCode;
+  List<ShoppingSuggestion> _suggestions = const [];
   bool _saving = false;
+  bool _addedAny = false;
+  String? _lastAddedLabel;
   String? _error;
   Timer? _debounce;
 
   @override
   void dispose() {
     _debounce?.cancel();
-    _nameController.dispose();
-    _qtyController.dispose();
-    _noteController.dispose();
+    _inputController.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
-  void _onNameChanged(String value) {
-    final trimmed = value.trim();
-    if (_selectedIngredient != null &&
-        _selectedIngredient!.name.toLowerCase() != trimmed.toLowerCase()) {
-      setState(() => _selectedIngredient = null);
-    }
+  ParsedShoppingInput get _parsed => parseShoppingInput(_inputController.text);
+
+  void _onInputChanged(String value) {
+    setState(() => _error = null);
+    final parsed = parseShoppingInput(value);
     _debounce?.cancel();
-    if (trimmed.length < 2) {
+    if (parsed.term.isEmpty) {
       if (_suggestions.isNotEmpty) {
         setState(() => _suggestions = const []);
       }
       return;
     }
-    _debounce = Timer(const Duration(milliseconds: 180), () async {
+
+    _debounce = Timer(const Duration(milliseconds: 120), () async {
       try {
         final results = await ref
             .read(authControllerProvider.notifier)
             .runAuthenticated(
               (token) => ref
-                  .read(recipeRepositoryProvider)
-                  .listIngredients(token, widget.householdId, query: trimmed),
+                  .read(shoppingRepositoryProvider)
+                  .suggestItems(token, widget.householdId, parsed.term),
             );
-        if (mounted && _nameController.text.trim() == trimmed) {
-          setState(() => _suggestions = results.take(5).toList());
+        if (mounted && _parsed.term == parsed.term) {
+          setState(() => _suggestions = results);
         }
       } on ApiException {
-        // Ignore suggestion lookup errors; free-text add still works.
+        // Ignore suggestion errors; free-text add still works.
       }
     });
   }
 
-  void _pickSuggestion(IngredientItem ingredient) {
-    setState(() {
-      _selectedIngredient = ingredient;
-      _nameController.text = ingredient.name;
-      _nameController.selection = TextSelection.collapsed(
-        offset: ingredient.name.length,
-      );
-      _unitCode ??= ingredient.defaultUnitCode;
-      _suggestions = const [];
-    });
-  }
-
-  Future<void> _submit() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _error = 'This field cannot be empty.');
-      return;
-    }
-
-    final rawQty = _qtyController.text.trim().replaceAll(',', '.');
-    String? qty;
-    if (rawQty.isNotEmpty) {
-      final parsed = double.tryParse(rawQty);
-      if (parsed == null || parsed <= 0) {
-        setState(() => _error = 'Quantity must be greater than zero.');
-        return;
-      }
-      qty = rawQty;
-    }
-
+  Future<void> _addDirectly({
+    required String displayName,
+    String? ingredientId,
+    String? categoryCode,
+    String? quantity,
+    String? unitCode,
+    String note = '',
+  }) async {
+    if (_saving || displayName.trim().isEmpty) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -528,16 +507,29 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
             .addItem(
               token,
               widget.householdId,
-              ingredientId: _selectedIngredient?.id,
-              displayName: _selectedIngredient == null ? name : null,
-              categoryCode: _categoryCode,
-              quantity: qty,
-              unitCode: qty != null ? _unitCode : null,
-              note: _noteController.text.trim(),
+              ingredientId: ingredientId,
+              displayName: ingredientId == null ? displayName.trim() : null,
+              categoryCode: categoryCode,
+              quantity: quantity,
+              unitCode: quantity != null ? unitCode : null,
+              note: note,
             );
       });
+      widget.onItemAdded();
       if (mounted) {
-        Navigator.of(context).pop(true);
+        final qtyPrefix = quantity != null
+            ? (unitCode != null && unitCode != 'pcs'
+                  ? '$quantity $unitCode '
+                  : '$quantity ')
+            : '';
+        setState(() {
+          _addedAny = true;
+          _lastAddedLabel = '$qtyPrefix$displayName';
+          _inputController.clear();
+          _suggestions = const [];
+          _saving = false;
+        });
+        _focusNode.requestFocus();
       }
     } on ApiException catch (error) {
       if (mounted) {
@@ -549,56 +541,309 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
     }
   }
 
+  Future<void> _openDetails({
+    required String initialName,
+    String? ingredientId,
+    String? initialCategoryCode,
+    String? initialQuantity,
+    String? initialUnitCode,
+  }) async {
+    final result = await showDialog<_ItemDetailsResult>(
+      context: context,
+      builder: (_) => _ShoppingItemDetailsDialog(
+        initialName: initialName,
+        initialCategoryCode: initialCategoryCode,
+        initialQuantity: initialQuantity,
+        initialUnitCode: initialUnitCode,
+        metadata: widget.metadata,
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    // If user renamed the item away from the ingredient, treat it as custom display_name.
+    final keepIngredient =
+        ingredientId != null &&
+        result.name.toLowerCase() == initialName.toLowerCase();
+
+    await _addDirectly(
+      displayName: result.name,
+      ingredientId: keepIngredient ? ingredientId : null,
+      categoryCode: result.categoryCode,
+      quantity: result.quantity,
+      unitCode: result.unitCode,
+      note: result.note,
+    );
+  }
+
+  void _submitTyped() {
+    final parsed = _parsed;
+    if (parsed.term.isEmpty) return;
+    _addDirectly(
+      displayName: parsed.term,
+      quantity: parsed.quantity,
+      unitCode: parsed.unitCode,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final aisles = widget.metadata?.shoppingCategories ?? const [];
-    final units = widget.metadata?.units ?? const [];
+    final parsed = _parsed;
+    final qtyBadge = parsed.quantity != null
+        ? (parsed.unitCode != null && parsed.unitCode != 'pcs'
+              ? '${parsed.quantity} ${parsed.unitCode}'
+              : parsed.quantity!)
+        : null;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset + 20),
-      child: SingleChildScrollView(
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {},
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.addShoppingItem,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _nameController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.done,
-              onChanged: _onNameChanged,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l10n.addShoppingItemHint,
-                prefixIcon: const Icon(Icons.add_shopping_cart),
-              ),
-            ),
-            if (_suggestions.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final ing in _suggestions)
-                    ActionChip(
-                      avatar: const Icon(Icons.auto_awesome, size: 16),
-                      label: Text(ing.name),
-                      onPressed: () => _pickSuggestion(ing),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.addShoppingItem,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(_addedAny),
+                  child: Text(l10n.done),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _inputController,
+              focusNode: _focusNode,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onChanged: _onInputChanged,
+              onSubmitted: (_) => _submitTyped(),
+              decoration: InputDecoration(
+                hintText: l10n.addShoppingItemHint,
+                prefixIcon: const Icon(Icons.add_shopping_cart),
+                suffixIcon: parsed.term.isNotEmpty
+                    ? IconButton(
+                        tooltip: l10n.addItem,
+                        onPressed: _saving ? null : _submitTyped,
+                        icon: const Icon(Icons.add_circle_outline),
+                      )
+                    : null,
+              ),
+            ),
+            if (_lastAddedLabel != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _lastAddedLabel!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ],
-            const SizedBox(height: 12),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+            ],
+            if (parsed.term.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 260),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final s in _suggestions)
+                      ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.only(left: 4),
+                        leading: const Icon(Icons.add, size: 20),
+                        title: Text(
+                          qtyBadge != null
+                              ? '$qtyBadge ${s.displayName}'
+                              : s.displayName,
+                        ),
+                        subtitle: Text(s.categoryName),
+                        onTap: _saving
+                            ? null
+                            : () => _addDirectly(
+                                displayName: s.displayName,
+                                ingredientId: s.ingredientId,
+                                categoryCode: s.categoryCode,
+                                quantity: parsed.quantity,
+                                unitCode: parsed.unitCode ?? s.defaultUnitCode,
+                              ),
+                        onLongPress: _saving
+                            ? null
+                            : () => _openDetails(
+                                initialName: s.displayName,
+                                ingredientId: s.ingredientId,
+                                initialCategoryCode: s.categoryCode,
+                                initialQuantity: parsed.quantity,
+                                initialUnitCode:
+                                    parsed.unitCode ?? s.defaultUnitCode,
+                              ),
+                        trailing: IconButton(
+                          tooltip: l10n.changeCategory,
+                          icon: const Icon(Icons.more_horiz),
+                          onPressed: _saving
+                              ? null
+                              : () => _openDetails(
+                                  initialName: s.displayName,
+                                  ingredientId: s.ingredientId,
+                                  initialCategoryCode: s.categoryCode,
+                                  initialQuantity: parsed.quantity,
+                                  initialUnitCode:
+                                      parsed.unitCode ?? s.defaultUnitCode,
+                                ),
+                        ),
+                      ),
+                    ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.only(left: 4),
+                      leading: const Icon(Icons.add_circle_outline, size: 20),
+                      title: Text(
+                        qtyBadge != null
+                            ? '${l10n.addItem}: $qtyBadge ${parsed.term}'
+                            : '${l10n.addItem}: ${parsed.term}',
+                      ),
+                      subtitle: Text(l10n.aisleAuto),
+                      onTap: _saving ? null : _submitTyped,
+                      onLongPress: _saving
+                          ? null
+                          : () => _openDetails(
+                              initialName: parsed.term,
+                              initialQuantity: parsed.quantity,
+                              initialUnitCode: parsed.unitCode,
+                            ),
+                      trailing: IconButton(
+                        tooltip: l10n.changeCategory,
+                        icon: const Icon(Icons.more_horiz),
+                        onPressed: _saving
+                            ? null
+                            : () => _openDetails(
+                                initialName: parsed.term,
+                                initialQuantity: parsed.quantity,
+                                initialUnitCode: parsed.unitCode,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ItemDetailsResult {
+  const _ItemDetailsResult({
+    required this.name,
+    this.quantity,
+    this.unitCode,
+    this.categoryCode,
+    this.note = '',
+  });
+
+  final String name;
+  final String? quantity;
+  final String? unitCode;
+  final String? categoryCode;
+  final String note;
+}
+
+class _ShoppingItemDetailsDialog extends StatefulWidget {
+  const _ShoppingItemDetailsDialog({
+    required this.initialName,
+    this.initialCategoryCode,
+    this.initialQuantity,
+    this.initialUnitCode,
+    this.metadata,
+  });
+
+  final String initialName;
+  final String? initialCategoryCode;
+  final String? initialQuantity;
+  final String? initialUnitCode;
+  final CatalogMetadata? metadata;
+
+  @override
+  State<_ShoppingItemDetailsDialog> createState() =>
+      _ShoppingItemDetailsDialogState();
+}
+
+class _ShoppingItemDetailsDialogState
+    extends State<_ShoppingItemDetailsDialog> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _qtyController;
+  late final TextEditingController _noteController;
+  String? _unitCode;
+  String? _categoryCode;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialName);
+    _qtyController = TextEditingController(text: widget.initialQuantity ?? '');
+    _noteController = TextEditingController();
+    _unitCode = widget.initialUnitCode;
+    _categoryCode = widget.initialCategoryCode;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _qtyController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final aisles = widget.metadata?.shoppingCategories ?? const [];
+    final units = widget.metadata?.units ?? const [];
+    final validUnit = units.any((u) => u.code == _unitCode) ? _unitCode : null;
+    final validAisle = aisles.any((a) => a.code == _categoryCode)
+        ? _categoryCode
+        : null;
+
+    return AlertDialog(
+      title: Text(l10n.addShoppingItem),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _nameController,
+              decoration: InputDecoration(labelText: l10n.addShoppingItemHint),
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -616,7 +861,7 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: DropdownButtonFormField<String?>(
-                      initialValue: _unitCode,
+                      initialValue: validUnit,
                       isExpanded: true,
                       decoration: InputDecoration(labelText: l10n.unit),
                       items: [
@@ -637,9 +882,9 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
               ],
             ),
             if (aisles.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               DropdownButtonFormField<String?>(
-                initialValue: _categoryCode,
+                initialValue: validAisle,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.aisleAuto),
                 items: [
@@ -656,23 +901,38 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
                 onChanged: (value) => setState(() => _categoryCode = value),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             TextField(
               controller: _noteController,
               decoration: InputDecoration(labelText: l10n.notesOptional),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _saving ? null : _submit,
-              child: Text(_saving ? l10n.saving : l10n.addItem),
-            ),
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final name = _nameController.text.trim();
+            if (name.isEmpty) return;
+            final rawQty = _qtyController.text.trim().replaceAll(',', '.');
+            final parsedQty = double.tryParse(rawQty);
+            Navigator.of(context).pop(
+              _ItemDetailsResult(
+                name: name,
+                quantity: (parsedQty != null && parsedQty > 0) ? rawQty : null,
+                unitCode: validUnit,
+                categoryCode: validAisle,
+                note: _noteController.text.trim(),
+              ),
+            );
+          },
+          child: Text(l10n.addItem),
+        ),
+      ],
     );
   }
 }

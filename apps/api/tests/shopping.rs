@@ -398,4 +398,35 @@ async fn manual_items_auto_categorize_via_hints_ingredients_and_household_learni
     .await;
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(learned["category_code"], "baking");
+
+    // Suggestions merge household defaults, ingredients ("kip" -> chicken), and hints ("wc").
+    let (status, kip) = send(
+        &app,
+        Method::GET,
+        &format!("/api/v1/households/{household}/shopping-list/suggestions?q=kip"),
+        Some(&owner),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let kip_arr = kip.as_array().unwrap();
+    assert!(!kip_arr.is_empty());
+    assert!(kip_arr.iter().any(|s| s["category_code"] == "meat_poultry"));
+
+    let (status, wc_sugg) = send(
+        &app,
+        Method::GET,
+        &format!("/api/v1/households/{household}/shopping-list/suggestions?q=wc"),
+        Some(&owner),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        wc_sugg
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["category_code"] == "household_cleaning")
+    );
 }

@@ -19,6 +19,21 @@ class ShoppingRepository {
     return ShoppingListData.fromJson(body as Map<String, dynamic>);
   }
 
+  Future<List<ShoppingSuggestion>> suggestItems(
+    String accessToken,
+    String householdId,
+    String query,
+  ) async {
+    final encoded = Uri.encodeQueryComponent(query);
+    final body = await _api.get(
+      '/api/v1/households/$householdId/shopping-list/suggestions?q=$encoded',
+      accessToken: accessToken,
+    );
+    return (body as List<dynamic>)
+        .map((e) => ShoppingSuggestion.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<ShoppingItem> addItem(
     String accessToken,
     String householdId, {

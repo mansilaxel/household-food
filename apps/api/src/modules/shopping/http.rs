@@ -1,6 +1,6 @@
 use axum::{
     Json, Router,
-    extract::State,
+    extract::{Query, State},
     http::StatusCode,
     routing::{get, patch, post},
 };
@@ -18,7 +18,7 @@ use crate::{
             dto::{
                 CreateShoppingItemRequest, GenerateShoppingListRequest,
                 GenerateShoppingListResponse, ShoppingItemResponse, ShoppingListResponse,
-                UpdateShoppingItemRequest,
+                ShoppingSuggestionDto, ShoppingSuggestionQuery, UpdateShoppingItemRequest,
             },
             service,
         },
@@ -29,6 +29,10 @@ use crate::{
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/households/{id}/shopping-list", get(get_active_list))
+        .route(
+            "/households/{id}/shopping-list/suggestions",
+            get(suggest_items),
+        )
         .route("/households/{id}/shopping-list/items", post(create_item))
         .route(
             "/households/{id}/shopping-list/items/{item_id}",
@@ -49,6 +53,25 @@ async fn get_active_list(
 ) -> Result<Json<ShoppingListResponse>, AppError> {
     Ok(Json(
         service::get_active_list(&state.pool, auth.user_id, household_id, locale).await?,
+    ))
+}
+
+async fn suggest_items(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    locale: Locale,
+    ApiPath(household_id): ApiPath<Uuid>,
+    Query(query): Query<ShoppingSuggestionQuery>,
+) -> Result<Json<Vec<ShoppingSuggestionDto>>, AppError> {
+    Ok(Json(
+        service::suggest_items(
+            &state.pool,
+            auth.user_id,
+            household_id,
+            locale,
+            query.q.as_deref(),
+        )
+        .await?,
     ))
 }
 

@@ -17,7 +17,7 @@ use crate::{
         shopping::dto::{
             CreateShoppingItemRequest, GenerateShoppingListRequest, GenerateShoppingListResponse,
             GeneratedItemPreview, ShoppingItemResponse, ShoppingListResponse,
-            UpdateShoppingItemRequest,
+            ShoppingSuggestionDto, UpdateShoppingItemRequest,
         },
     },
 };
@@ -238,6 +238,194 @@ async fn load_single_item(
     .ok_or_else(|| AppError::not_found("Shopping item was not found."))?;
 
     Ok(map_item_row(row, locale))
+}
+
+fn capitalize_first(value: &str) -> String {
+    let mut chars = value.chars();
+    match chars.next() {
+        None => String::new(),
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+    }
+}
+
+pub async fn suggest_items(
+    pool: &PgPool,
+    user_id: Uuid,
+    household_id: Uuid,
+    locale: Locale,
+    raw_query: Option<&str>,
+) -> Result<Vec<ShoppingSuggestionDto>, AppError> {
+    require_membership(pool, household_id, user_id).await?;
+
+    let q = raw_query.map(normalize_term).unwrap_or_default();
+    if q.is_empty() {
+        return Ok(Vec::new());
+    }
+    let contains = format!("%{q}%");
+    let prefix = format!("{q}%");
+
+    let mut results = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+
+    // 1. Household learned defaults.
+    #[derive(sqlx::FromRow)]
+    struct DefaultRow {
+        normalized_name: String,
+        category_code: String,
+        cat_en: String,
+        cat_nl: String,
+        cat_fr: String,
+    }
+    let defaults = sqlx::query_as::<_, DefaultRow>(
+        r#"
+        SELECT
+            d.normalized_name,
+            sc.code AS category_code,
+            sc.name_en AS cat_en,
+            sc.name_nl AS cat_nl,
+            sc.name_fr AS cat_fr
+        FROM household_shopping_item_defaults d
+        JOIN shopping_categories sc ON sc.code = d.shopping_category_code
+        WHERE d.household_id = $1 AND d.normalized_name LIKE $2
+        ORDER BY (d.normalized_name LIKE $3) DESC, d.updated_at DESC
+        LIMIT 8
+        "#,
+    )
+    .bind(household_id)
+    .bind(&contains)
+    .bind(&prefix)
+    .fetch_all(pool)
+    .await
+    .map_err(|e| database_error("suggest household shopping defaults", e))?;
+
+    for row in defaults {
+        if seen.insert(row.normalized_name.clone()) {
+            results.push(ShoppingSuggestionDto {
+                display_name: capitalize_first(&row.normalized_name),
+                ingredient_id: None,
+                category_code: row.category_code,
+                category_name: locale
+                    .pick(&row.cat_en, Some(&row.cat_nl), Some(&row.cat_fr))
+                    .to_string(),
+                default_unit_code: None,
+            });
+        }
+    }
+
+    // 2. Global + household local ingredients (search across EN/NL/FR, return localized name).
+    #[derive(sqlx::FromRow)]
+    struct IngSuggestRow {
+        id: Uuid,
+        name_en: String,
+        name_nl: Option<String>,
+        name_fr: Option<String>,
+        default_unit_code: String,
+        category_code: String,
+        cat_en: String,
+        cat_nl: String,
+        cat_fr: String,
+    }
+    let ingredients = sqlx::query_as::<_, IngSuggestRow>(
+        r#"
+        SELECT
+            i.id,
+            i.name_en,
+            i.name_nl,
+            i.name_fr,
+            i.default_unit_code,
+            sc.code AS category_code,
+            sc.name_en AS cat_en,
+            sc.name_nl AS cat_nl,
+            sc.name_fr AS cat_fr
+        FROM ingredients i
+        JOIN ingredient_categories ic ON ic.code = i.category_code
+        JOIN shopping_categories sc ON sc.code = ic.shopping_category_code
+        WHERE (i.household_id IS NULL OR i.household_id = $1)
+          AND i.archived_at IS NULL
+          AND (
+              lower(i.name_en) LIKE $2
+              OR lower(COALESCE(i.name_nl, '')) LIKE $2
+              OR lower(COALESCE(i.name_fr, '')) LIKE $2
+          )
+        ORDER BY
+            (lower(i.name_en) LIKE $3
+             OR lower(COALESCE(i.name_nl, '')) LIKE $3
+             OR lower(COALESCE(i.name_fr, '')) LIKE $3) DESC,
+            (i.household_id IS NOT NULL) DESC,
+            i.name_en ASC
+        LIMIT 10
+        "#,
+    )
+    .bind(household_id)
+    .bind(&contains)
+    .bind(&prefix)
+    .fetch_all(pool)
+    .await
+    .map_err(|e| database_error("suggest ingredients for shopping", e))?;
+
+    for row in ingredients {
+        let display_name = locale
+            .pick(&row.name_en, row.name_nl.as_deref(), row.name_fr.as_deref())
+            .to_string();
+        if seen.insert(display_name.to_lowercase()) {
+            results.push(ShoppingSuggestionDto {
+                display_name,
+                ingredient_id: Some(row.id),
+                category_code: row.category_code,
+                category_name: locale
+                    .pick(&row.cat_en, Some(&row.cat_nl), Some(&row.cat_fr))
+                    .to_string(),
+                default_unit_code: Some(row.default_unit_code),
+            });
+        }
+    }
+
+    // 3. Global curated shopping hints (non-food & everyday supermarket terms).
+    #[derive(sqlx::FromRow)]
+    struct HintRow {
+        normalized_term: String,
+        category_code: String,
+        cat_en: String,
+        cat_nl: String,
+        cat_fr: String,
+    }
+    let hints = sqlx::query_as::<_, HintRow>(
+        r#"
+        SELECT
+            h.normalized_term,
+            sc.code AS category_code,
+            sc.name_en AS cat_en,
+            sc.name_nl AS cat_nl,
+            sc.name_fr AS cat_fr
+        FROM shopping_item_hints h
+        JOIN shopping_categories sc ON sc.code = h.shopping_category_code
+        WHERE h.normalized_term LIKE $1
+        ORDER BY (h.normalized_term LIKE $2) DESC, h.normalized_term ASC
+        LIMIT 10
+        "#,
+    )
+    .bind(&contains)
+    .bind(&prefix)
+    .fetch_all(pool)
+    .await
+    .map_err(|e| database_error("suggest shopping hints", e))?;
+
+    for row in hints {
+        if seen.insert(row.normalized_term.clone()) {
+            results.push(ShoppingSuggestionDto {
+                display_name: capitalize_first(&row.normalized_term),
+                ingredient_id: None,
+                category_code: row.category_code,
+                category_name: locale
+                    .pick(&row.cat_en, Some(&row.cat_nl), Some(&row.cat_fr))
+                    .to_string(),
+                default_unit_code: None,
+            });
+        }
+    }
+
+    results.truncate(15);
+    Ok(results)
 }
 
 pub async fn get_active_list(
