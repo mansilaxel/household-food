@@ -91,13 +91,38 @@ void main() {
       expect(find.text('Milk'), findsOneWidget);
       expect(find.text('1.2 L · Meal plan'), findsOneWidget);
 
-      // Quick-add a manual item.
-      await tester.enterText(find.byType(TextField), 'Paper towels');
+      // Let the confirmation SnackBar dismiss before tapping the FAB.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      // Add a manual item via consistent FAB + sheet.
+      await tester.tap(find.text('Add item'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Add an item...'),
+        'Paper towels',
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
 
       expect(find.text('Paper towels'), findsOneWidget);
       expect(find.text('Manual'), findsOneWidget);
+
+      // Verify smart autocomplete shows ingredient suggestion when typing.
+      await tester.tap(find.text('Add item'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Add an item...'),
+        'Mil',
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ActionChip, 'Milk'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ActionChip, 'Milk'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      expect(shoppingRepo.items.any((i) => i.ingredientId != null), isTrue);
 
       // Change aisle of Paper towels to Household & Cleaning.
       await tester.tap(find.byType(PopupMenuButton<String>).last);

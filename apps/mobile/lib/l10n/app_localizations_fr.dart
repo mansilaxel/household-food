@@ -568,4 +568,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chooseCategory => 'Choisir un rayon';
+
+  @override
+  String get addShoppingItem => 'Ajouter un article';
+
+  @override
+  String get aisleAuto => 'Rayon (auto)';
+
+  @override
+  String get quantityOptional => 'Quantité (optionnel)';
 }

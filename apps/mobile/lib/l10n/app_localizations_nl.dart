@@ -566,4 +566,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get chooseCategory => 'Kies afdeling';
+
+  @override
+  String get addShoppingItem => 'Item toevoegen';
+
+  @override
+  String get aisleAuto => 'Afdeling (automatisch)';
+
+  @override
+  String get quantityOptional => 'Hoeveelheid (optioneel)';
 }

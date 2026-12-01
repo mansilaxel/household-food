@@ -892,18 +892,27 @@ class FakeShoppingRepository extends ShoppingRepository {
   Future<ShoppingItem> addItem(
     String accessToken,
     String householdId, {
-    required String displayName,
+    String? ingredientId,
+    String? displayName,
+    String? categoryCode,
     String? quantity,
     String? unitCode,
     String note = '',
   }) async {
+    final resolvedCode = categoryCode ?? 'other';
+    final catName = switch (resolvedCode) {
+      'household_cleaning' => 'Household & Cleaning',
+      'dairy_eggs' => 'Dairy & Eggs',
+      'produce' => 'Produce',
+      _ => 'Other',
+    };
     final created = ShoppingItem(
       id: 'item-${_seq++}',
       shoppingListId: 'list-$listSeq',
-      ingredientId: null,
-      displayName: displayName,
-      categoryCode: 'other',
-      categoryName: 'Other',
+      ingredientId: ingredientId,
+      displayName: displayName ?? 'Suggested Ingredient',
+      categoryCode: resolvedCode,
+      categoryName: catName,
       quantity: quantity,
       unitCode: unitCode,
       unitSymbol: unitCode,

@@ -173,5 +173,8 @@
   "actionAdd": "Nieuw",
   "actionUpdate": "Bijwerken",
   "changeCategory": "Afdeling wijzigen",
-  "chooseCategory": "Kies afdeling"
+  "chooseCategory": "Kies afdeling",
+  "addShoppingItem": "Item toevoegen",
+  "aisleAuto": "Afdeling (automatisch)",
+  "quantityOptional": "Hoeveelheid (optioneel)"
 }

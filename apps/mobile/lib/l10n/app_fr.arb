@@ -173,5 +173,8 @@
   "actionAdd": "Nouveau",
   "actionUpdate": "Mise à jour",
   "changeCategory": "Changer de rayon",
-  "chooseCategory": "Choisir un rayon"
+  "chooseCategory": "Choisir un rayon",
+  "addShoppingItem": "Ajouter un article",
+  "aisleAuto": "Rayon (auto)",
+  "quantityOptional": "Quantité (optionnel)"
 }

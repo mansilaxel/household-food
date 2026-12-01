@@ -22,7 +22,9 @@ class ShoppingRepository {
   Future<ShoppingItem> addItem(
     String accessToken,
     String householdId, {
-    required String displayName,
+    String? ingredientId,
+    String? displayName,
+    String? categoryCode,
     String? quantity,
     String? unitCode,
     String note = '',
@@ -31,7 +33,9 @@ class ShoppingRepository {
       '/api/v1/households/$householdId/shopping-list/items',
       accessToken: accessToken,
       body: {
-        'display_name': displayName,
+        'ingredient_id': ?ingredientId,
+        'display_name': ?displayName,
+        'category_code': ?categoryCode,
         'quantity': ?quantity,
         'unit_code': ?unitCode,
         if (note.isNotEmpty) 'note': note,

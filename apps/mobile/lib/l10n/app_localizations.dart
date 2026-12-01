@@ -1143,6 +1143,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose aisle'**
   String get chooseCategory;
+
+  /// No description provided for @addShoppingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addShoppingItem;
+
+  /// No description provided for @aisleAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Aisle (auto)'**
+  String get aisleAuto;
+
+  /// No description provided for @quantityOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity (optional)'**
+  String get quantityOptional;
 }
 
 class _AppLocalizationsDelegate

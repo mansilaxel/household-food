@@ -562,4 +562,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseCategory => 'Choose aisle';
+
+  @override
+  String get addShoppingItem => 'Add item';
+
+  @override
+  String get aisleAuto => 'Aisle (auto)';
+
+  @override
+  String get quantityOptional => 'Quantity (optional)';
 }
