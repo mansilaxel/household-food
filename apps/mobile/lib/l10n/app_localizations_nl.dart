@@ -331,4 +331,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get recipeSaved => 'Recept opgeslagen';
+
+  @override
+  String get householdAndSettings => 'Huishouden & Instellingen';
+
+  @override
+  String get householdSection => 'Huishouden';
+
+  @override
+  String get appAndAccountSection => 'App & Account';
+
+  @override
+  String get switchHousehold => 'Wissel van huishouden';
+
+  @override
+  String get switchOrAddHousehold => 'Wissel of voeg huishouden toe';
+
+  @override
+  String get householdSettings => 'Huishoudinstellingen';
+
+  @override
+  String get onboardingTitle => 'Stel je huishouden in';
+
+  @override
+  String get onboardingSubtitle =>
+      'Maak een huishouden aan voor je recepten en maaltijden, of sluit je aan met een uitnodigingslink.';
 }

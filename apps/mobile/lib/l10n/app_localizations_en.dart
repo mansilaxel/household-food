@@ -330,4 +330,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeSaved => 'Recipe saved';
+
+  @override
+  String get householdAndSettings => 'Household & Settings';
+
+  @override
+  String get householdSection => 'Household';
+
+  @override
+  String get appAndAccountSection => 'App & Account';
+
+  @override
+  String get switchHousehold => 'Switch household';
+
+  @override
+  String get switchOrAddHousehold => 'Switch or add household';
+
+  @override
+  String get householdSettings => 'Household settings';
+
+  @override
+  String get onboardingTitle => 'Set up your home';
+
+  @override
+  String get onboardingSubtitle =>
+      'Create a household for your recipes and meals, or join an existing one with an invite link.';
 }

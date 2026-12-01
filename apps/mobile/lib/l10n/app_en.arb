@@ -104,5 +104,13 @@
   "dietaryProfileSaved": "Dietary profile saved",
   "archiveRecipe": "Archive recipe",
   "recipeArchived": "Recipe archived",
-  "recipeSaved": "Recipe saved"
+  "recipeSaved": "Recipe saved",
+  "householdAndSettings": "Household & Settings",
+  "householdSection": "Household",
+  "appAndAccountSection": "App & Account",
+  "switchHousehold": "Switch household",
+  "switchOrAddHousehold": "Switch or add household",
+  "householdSettings": "Household settings",
+  "onboardingTitle": "Set up your home",
+  "onboardingSubtitle": "Create a household for your recipes and meals, or join an existing one with an invite link."
 }

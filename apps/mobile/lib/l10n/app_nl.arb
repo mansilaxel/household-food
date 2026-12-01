@@ -99,5 +99,13 @@
   "dietaryProfileSaved": "Dieetprofiel opgeslagen",
   "archiveRecipe": "Recept archiveren",
   "recipeArchived": "Recept gearchiveerd",
-  "recipeSaved": "Recept opgeslagen"
+  "recipeSaved": "Recept opgeslagen",
+  "householdAndSettings": "Huishouden & Instellingen",
+  "householdSection": "Huishouden",
+  "appAndAccountSection": "App & Account",
+  "switchHousehold": "Wissel van huishouden",
+  "switchOrAddHousehold": "Wissel of voeg huishouden toe",
+  "householdSettings": "Huishoudinstellingen",
+  "onboardingTitle": "Stel je huishouden in",
+  "onboardingSubtitle": "Maak een huishouden aan voor je recepten en maaltijden, of sluit je aan met een uitnodigingslink."
 }

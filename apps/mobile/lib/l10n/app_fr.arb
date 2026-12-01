@@ -99,5 +99,13 @@
   "dietaryProfileSaved": "Profil alimentaire enregistré",
   "archiveRecipe": "Archiver la recette",
   "recipeArchived": "Recette archivée",
-  "recipeSaved": "Recette enregistrée"
+  "recipeSaved": "Recette enregistrée",
+  "householdAndSettings": "Foyer & Paramètres",
+  "householdSection": "Foyer",
+  "appAndAccountSection": "Application & Compte",
+  "switchHousehold": "Changer de foyer",
+  "switchOrAddHousehold": "Changer ou ajouter un foyer",
+  "householdSettings": "Paramètres du foyer",
+  "onboardingTitle": "Configurez votre foyer",
+  "onboardingSubtitle": "Créez un foyer pour vos recettes et repas, ou rejoignez-en un avec un lien d'invitation."
 }

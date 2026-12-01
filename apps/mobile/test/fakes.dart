@@ -12,6 +12,7 @@ import 'package:household_food/features/auth/data/auth_repository.dart';
 import 'package:household_food/features/auth/domain/auth_models.dart';
 import 'package:household_food/features/household/data/household_repository.dart';
 import 'package:household_food/features/household/domain/household_models.dart';
+import 'package:household_food/features/household/presentation/household_controller.dart';
 import 'package:household_food/features/recipes/data/recipe_repository.dart';
 import 'package:household_food/features/recipes/domain/recipe_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -665,12 +666,27 @@ void usePhoneViewport(WidgetTester tester) {
   });
 }
 
+class FakeActiveHouseholdStore implements ActiveHouseholdStore {
+  FakeActiveHouseholdStore([this.householdId]);
+
+  String? householdId;
+
+  @override
+  Future<String?> read() async => householdId;
+
+  @override
+  Future<void> write(String? id) async {
+    householdId = id;
+  }
+}
+
 Widget buildTestApp({
   required FakeAuthRepository authRepo,
   FakeHouseholdRepository? householdRepo,
   FakeRecipeRepository? recipeRepo,
   String deviceTimezone = 'Europe/Brussels',
   String? initialLocaleCode,
+  String? initialActiveHouseholdId,
 }) {
   return ProviderScope(
     retry: (_, _) => null,
@@ -679,6 +695,9 @@ Widget buildTestApp({
         AppConfig(apiBaseUrl: Uri.parse('http://localhost:8080')),
       ),
       localeStoreProvider.overrideWithValue(FakeLocaleStore(initialLocaleCode)),
+      activeHouseholdStoreProvider.overrideWithValue(
+        FakeActiveHouseholdStore(initialActiveHouseholdId),
+      ),
       deviceTimezoneProvider.overrideWith((ref) async => deviceTimezone),
       authRepositoryProvider.overrideWithValue(authRepo),
       householdRepositoryProvider.overrideWithValue(

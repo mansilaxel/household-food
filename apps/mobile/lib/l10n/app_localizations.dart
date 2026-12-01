@@ -699,6 +699,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recipe saved'**
   String get recipeSaved;
+
+  /// No description provided for @householdAndSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Household & Settings'**
+  String get householdAndSettings;
+
+  /// No description provided for @householdSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Household'**
+  String get householdSection;
+
+  /// No description provided for @appAndAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App & Account'**
+  String get appAndAccountSection;
+
+  /// No description provided for @switchHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch household'**
+  String get switchHousehold;
+
+  /// No description provided for @switchOrAddHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch or add household'**
+  String get switchOrAddHousehold;
+
+  /// No description provided for @householdSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Household settings'**
+  String get householdSettings;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your home'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a household for your recipes and meals, or join an existing one with an invite link.'**
+  String get onboardingSubtitle;
 }
 
 class _AppLocalizationsDelegate

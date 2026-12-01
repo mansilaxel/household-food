@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../household/presentation/household_screen.dart';
+import '../../household/presentation/main_shell.dart';
 import 'auth_controller.dart';
 import 'auth_screen.dart';
 
@@ -26,7 +26,7 @@ class AuthGate extends ConsumerWidget {
       return const AuthScreen();
     }
 
-    return HouseholdScreen(session: session);
+    return MainShell(session: session);
   }
 }
 

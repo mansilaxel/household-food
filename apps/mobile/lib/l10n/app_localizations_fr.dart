@@ -333,4 +333,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recipeSaved => 'Recette enregistrée';
+
+  @override
+  String get householdAndSettings => 'Foyer & Paramètres';
+
+  @override
+  String get householdSection => 'Foyer';
+
+  @override
+  String get appAndAccountSection => 'Application & Compte';
+
+  @override
+  String get switchHousehold => 'Changer de foyer';
+
+  @override
+  String get switchOrAddHousehold => 'Changer ou ajouter un foyer';
+
+  @override
+  String get householdSettings => 'Paramètres du foyer';
+
+  @override
+  String get onboardingTitle => 'Configurez votre foyer';
+
+  @override
+  String get onboardingSubtitle =>
+      'Créez un foyer pour vos recettes et repas, ou rejoignez-en un avec un lien d\'invitation.';
 }

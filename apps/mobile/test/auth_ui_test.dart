@@ -82,13 +82,13 @@ void main() {
 
     expect(find.text('Email or password is incorrect.'), findsOneWidget);
 
-    // Clear error and sign in succeeds -> Households screen.
+    // Clear error and sign in succeeds -> Onboarding screen when 0 households.
     authRepo.loginError = null;
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Households'), findsOneWidget);
-    expect(find.text('No household yet'), findsOneWidget);
+    expect(find.text('Set up your home'), findsOneWidget);
+    expect(find.text('Create household'), findsOneWidget);
   });
 
   testWidgets('switches to create account mode and registers', (tester) async {
@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Households'), findsOneWidget);
+    expect(find.text('Set up your home'), findsOneWidget);
     expect(find.text('Chef Axel'), findsOneWidget);
   });
 

@@ -34,9 +34,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-
+      // Lands directly on Recipes without a household picker step.
       expect(find.text('No recipes yet'), findsOneWidget);
 
       // Create a recipe using global Milk + a brand-new local ingredient.
@@ -127,7 +125,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Households'), findsOneWidget);
+    expect(find.text('Set up your home'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Account & Security'));
     await tester.pumpAndSettle();
