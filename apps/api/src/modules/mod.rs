@@ -6,6 +6,7 @@ pub mod catalog;
 pub mod households;
 pub mod planning;
 pub mod recipes;
+pub mod shopping;
 
 pub fn database_error(context: &'static str, error: sqlx::Error) -> AppError {
     tracing::error!(%error, context, "database operation failed");
