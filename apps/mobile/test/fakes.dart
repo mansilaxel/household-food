@@ -17,6 +17,8 @@ import 'package:household_food/features/planning/data/planning_repository.dart';
 import 'package:household_food/features/planning/domain/planning_models.dart';
 import 'package:household_food/features/recipes/data/recipe_repository.dart';
 import 'package:household_food/features/recipes/domain/recipe_models.dart';
+import 'package:household_food/features/shopping/data/shopping_repository.dart';
+import 'package:household_food/features/shopping/domain/shopping_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 const testSession = AuthSession(
@@ -853,11 +855,162 @@ class FakePlanningRepository extends PlanningRepository {
   }
 }
 
+class FakeShoppingRepository extends ShoppingRepository {
+  FakeShoppingRepository({
+    List<ShoppingItem>? items,
+    List<GeneratedShoppingPreviewItem>? previewItems,
+  }) : items = List.of(items ?? const []),
+       previewItems = List.of(previewItems ?? const []),
+       super(ApiClient(baseUrl: Uri.parse('http://localhost:8080')));
+
+  final List<ShoppingItem> items;
+  final List<GeneratedShoppingPreviewItem> previewItems;
+  int _seq = 1;
+  int listSeq = 1;
+
+  @override
+  Future<ShoppingListData> getActiveList(
+    String accessToken,
+    String householdId,
+  ) async {
+    return ShoppingListData(
+      id: 'list-$listSeq',
+      status: 'active',
+      items: List.of(items),
+    );
+  }
+
+  @override
+  Future<ShoppingItem> addItem(
+    String accessToken,
+    String householdId, {
+    required String displayName,
+    String? quantity,
+    String? unitCode,
+    String note = '',
+  }) async {
+    final created = ShoppingItem(
+      id: 'item-${_seq++}',
+      shoppingListId: 'list-$listSeq',
+      ingredientId: null,
+      displayName: displayName,
+      categoryCode: 'other',
+      categoryName: 'Other',
+      quantity: quantity,
+      unitCode: unitCode,
+      unitSymbol: unitCode,
+      source: 'manual',
+      sourceRefId: null,
+      isChecked: false,
+      note: note,
+      version: 1,
+    );
+    items.add(created);
+    return created;
+  }
+
+  @override
+  Future<ShoppingItem> setChecked(
+    String accessToken,
+    String householdId,
+    String itemId,
+    bool isChecked,
+  ) async {
+    final idx = items.indexWhere((i) => i.id == itemId);
+    final old = items[idx];
+    final updated = ShoppingItem(
+      id: old.id,
+      shoppingListId: old.shoppingListId,
+      ingredientId: old.ingredientId,
+      displayName: old.displayName,
+      categoryCode: old.categoryCode,
+      categoryName: old.categoryName,
+      quantity: old.quantity,
+      unitCode: old.unitCode,
+      unitSymbol: old.unitSymbol,
+      source: old.source,
+      sourceRefId: old.sourceRefId,
+      isChecked: isChecked,
+      note: old.note,
+      version: old.version + 1,
+    );
+    items[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteItem(
+    String accessToken,
+    String householdId,
+    String itemId,
+  ) async {
+    items.removeWhere((i) => i.id == itemId);
+  }
+
+  @override
+  Future<GenerateShoppingResult> generateFromMealPlan(
+    String accessToken,
+    String householdId, {
+    required String from,
+    required String to,
+    required bool preview,
+  }) async {
+    if (!preview) {
+      for (final p in previewItems) {
+        items.add(
+          ShoppingItem(
+            id: 'gen-${_seq++}',
+            shoppingListId: 'list-$listSeq',
+            ingredientId: p.ingredientId,
+            displayName: p.displayName,
+            categoryCode: p.categoryCode,
+            categoryName: p.categoryName,
+            quantity: p.quantity,
+            unitCode: p.unitCode,
+            unitSymbol: p.unitSymbol,
+            source: 'meal_plan',
+            sourceRefId: null,
+            isChecked: false,
+            note: '',
+            version: 1,
+          ),
+        );
+      }
+    }
+    return GenerateShoppingResult(
+      preview: preview,
+      items: List.of(previewItems),
+      list: preview
+          ? null
+          : ShoppingListData(
+              id: 'list-$listSeq',
+              status: 'active',
+              items: List.of(items),
+            ),
+    );
+  }
+
+  @override
+  Future<ShoppingListData> completeList(
+    String accessToken,
+    String householdId,
+  ) async {
+    items.clear();
+    listSeq += 1;
+    return ShoppingListData(
+      id: 'list-$listSeq',
+      status: 'active',
+      items: const [],
+    );
+  }
+}
+
 Widget buildTestApp({
   required FakeAuthRepository authRepo,
   FakeHouseholdRepository? householdRepo,
   FakeRecipeRepository? recipeRepo,
   FakePlanningRepository? planningRepo,
+  FakeShoppingRepository? shoppingRepo,
   String deviceTimezone = 'Europe/Brussels',
   String? initialLocaleCode,
   String? initialActiveHouseholdId,
@@ -882,6 +1035,9 @@ Widget buildTestApp({
       ),
       planningRepositoryProvider.overrideWithValue(
         planningRepo ?? FakePlanningRepository(),
+      ),
+      shoppingRepositoryProvider.overrideWithValue(
+        shoppingRepo ?? FakeShoppingRepository(),
       ),
     ],
     child: const HouseholdFoodApp(),

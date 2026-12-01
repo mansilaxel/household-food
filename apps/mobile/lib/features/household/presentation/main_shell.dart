@@ -7,6 +7,7 @@ import '../../auth/domain/auth_models.dart';
 import '../../auth/presentation/account_screen.dart';
 import '../../planning/presentation/plan_tab.dart';
 import '../../recipes/presentation/recipes_tab.dart';
+import '../../shopping/presentation/shopping_tab.dart';
 import 'household_controller.dart';
 import 'household_onboarding_screen.dart';
 import 'household_settings_screen.dart';
@@ -72,8 +73,30 @@ class _MainShellState extends ConsumerState<MainShell> {
             key: ValueKey('plan-${activeHousehold.id}'),
             session: widget.session,
             household: activeHousehold,
+            onGenerateShopping: (from, to) async {
+              final messenger = ScaffoldMessenger.of(context);
+              final applied = await showGenerateShoppingPreviewSheet(
+                context,
+                ref,
+                householdId: activeHousehold.id,
+                from: from,
+                to: to,
+              );
+              if (applied && mounted) {
+                setState(() => _selectedIndex = 2);
+                messenger
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(content: Text(l10n.generatedItemsAdded)),
+                  );
+              }
+            },
           ),
-          2 => Center(child: Text(l10n.tabShopping)),
+          2 => ShoppingTab(
+            key: ValueKey('shopping-${activeHousehold.id}'),
+            session: widget.session,
+            household: activeHousehold,
+          ),
           _ => RecipesTab(
             key: ValueKey('recipes-${activeHousehold.id}'),
             session: widget.session,
