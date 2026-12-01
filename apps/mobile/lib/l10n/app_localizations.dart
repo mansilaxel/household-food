@@ -1,0 +1,738 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_nl.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+    Locale('nl'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Flourish'**
+  String get appName;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to plan meals and shop together.'**
+  String get signInSubtitle;
+
+  /// No description provided for @createAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account to start a household.'**
+  String get createAccountSubtitle;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @passwordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 12 characters.'**
+  String get passwordHelper;
+
+  /// No description provided for @pleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait...'**
+  String get pleaseWait;
+
+  /// No description provided for @resetPasswordWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password with recovery code'**
+  String get resetPasswordWithCode;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter one of your one-time recovery codes. All active sessions will be signed out.'**
+  String get resetPasswordDesc;
+
+  /// No description provided for @recoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get recoveryCode;
+
+  /// No description provided for @resetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting...'**
+  String get resetting;
+
+  /// No description provided for @passwordResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset. Sign in with your new password.'**
+  String get passwordResetSuccess;
+
+  /// No description provided for @serverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server: {url}'**
+  String serverLabel(String url);
+
+  /// No description provided for @householdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Households'**
+  String get householdsTitle;
+
+  /// No description provided for @newHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'New household'**
+  String get newHousehold;
+
+  /// No description provided for @newHouseholdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the home or group you cook and shop with.'**
+  String get newHouseholdSubtitle;
+
+  /// No description provided for @householdName.
+  ///
+  /// In en, this message translates to:
+  /// **'Household name'**
+  String get householdName;
+
+  /// No description provided for @createHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Create household'**
+  String get createHousehold;
+
+  /// No description provided for @joinHouseholdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a household'**
+  String get joinHouseholdTitle;
+
+  /// No description provided for @joinHouseholdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the invite link or token shared with you.'**
+  String get joinHouseholdSubtitle;
+
+  /// No description provided for @inviteLinkOrToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link or token'**
+  String get inviteLinkOrToken;
+
+  /// No description provided for @joinHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Join household'**
+  String get joinHousehold;
+
+  /// No description provided for @joinWithInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with invite'**
+  String get joinWithInvite;
+
+  /// No description provided for @noHouseholdYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No household yet'**
+  String get noHouseholdYet;
+
+  /// No description provided for @noHouseholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a household or join one with an invite link.'**
+  String get noHouseholdHint;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get saveSettings;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get saving;
+
+  /// No description provided for @accountAndSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Security'**
+  String get accountAndSecurity;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @systemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get systemDefault;
+
+  /// No description provided for @recoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes'**
+  String get recoveryCodes;
+
+  /// No description provided for @recoveryCodesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a one-time recovery code to reset your password if you forget it. Codes are shown only once, and generating new codes invalidates all previous ones.'**
+  String get recoveryCodesDesc;
+
+  /// No description provided for @generateRecoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate recovery codes'**
+  String get generateRecoveryCodes;
+
+  /// No description provided for @regenerateRecoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate recovery codes'**
+  String get regenerateRecoveryCodes;
+
+  /// No description provided for @copyAllCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all codes'**
+  String get copyAllCodes;
+
+  /// No description provided for @codesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes copied to clipboard'**
+  String get codesCopied;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @tabRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get tabRecipes;
+
+  /// No description provided for @tabMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get tabMembers;
+
+  /// No description provided for @tabInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites'**
+  String get tabInvites;
+
+  /// No description provided for @tabSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get tabSettings;
+
+  /// No description provided for @timezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Timezone'**
+  String get timezone;
+
+  /// No description provided for @householdTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Household timezone'**
+  String get householdTimezone;
+
+  /// No description provided for @filterTimezones.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter timezones'**
+  String get filterTimezones;
+
+  /// No description provided for @deviceTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Device timezone'**
+  String get deviceTimezone;
+
+  /// No description provided for @trackingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking mode'**
+  String get trackingMode;
+
+  /// No description provided for @modePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get modePlan;
+
+  /// No description provided for @modeCook.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook'**
+  String get modeCook;
+
+  /// No description provided for @modeOptimizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimizer'**
+  String get modeOptimizer;
+
+  /// No description provided for @allowMemberInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow members to invite'**
+  String get allowMemberInvites;
+
+  /// No description provided for @allowMemberInvitesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can create invite links for new people.'**
+  String get allowMemberInvitesSubtitle;
+
+  /// No description provided for @ownerOnlySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the household owner can change settings.'**
+  String get ownerOnlySettings;
+
+  /// No description provided for @ownerOnlyInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the household owner can invite people.'**
+  String get ownerOnlyInvites;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Household settings saved'**
+  String get settingsSaved;
+
+  /// No description provided for @recipesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search recipes'**
+  String get recipesSearchHint;
+
+  /// No description provided for @safeForHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe for household'**
+  String get safeForHousehold;
+
+  /// No description provided for @newRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'New recipe'**
+  String get newRecipe;
+
+  /// No description provided for @editRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recipe'**
+  String get editRecipe;
+
+  /// No description provided for @noRecipesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes yet'**
+  String get noRecipesYet;
+
+  /// No description provided for @noRecipesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first household recipe to start building your cookbook.'**
+  String get noRecipesHint;
+
+  /// No description provided for @allergensAndDiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergens & Diet'**
+  String get allergensAndDiet;
+
+  /// No description provided for @allergenDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergen warnings are informational and do not replace medical advice or checking product labels.'**
+  String get allergenDisclaimer;
+
+  /// No description provided for @containsAllergens.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains (derived)'**
+  String get containsAllergens;
+
+  /// No description provided for @mayContainAllergens.
+  ///
+  /// In en, this message translates to:
+  /// **'May contain'**
+  String get mayContainAllergens;
+
+  /// No description provided for @allergenConflictWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts with household allergens: {allergens}'**
+  String allergenConflictWarning(String allergens);
+
+  /// No description provided for @servingsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} servings'**
+  String servingsLabel(int count);
+
+  /// No description provided for @versionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String versionBadge(int version);
+
+  /// No description provided for @ingredientsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get ingredientsSection;
+
+  /// No description provided for @stepsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get stepsSection;
+
+  /// No description provided for @addIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredient'**
+  String get addIngredient;
+
+  /// No description provided for @addStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get addStep;
+
+  /// No description provided for @recipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe title'**
+  String get recipeTitle;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @servings.
+  ///
+  /// In en, this message translates to:
+  /// **'Servings'**
+  String get servings;
+
+  /// No description provided for @prepMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prep (min)'**
+  String get prepMinutes;
+
+  /// No description provided for @cookMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook (min)'**
+  String get cookMinutes;
+
+  /// No description provided for @cuisine.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuisine'**
+  String get cuisine;
+
+  /// No description provided for @mealFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal type'**
+  String get mealFamily;
+
+  /// No description provided for @pickIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick ingredient'**
+  String get pickIngredient;
+
+  /// No description provided for @searchIngredients.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ingredients'**
+  String get searchIngredients;
+
+  /// No description provided for @addLocalIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add local ingredient'**
+  String get addLocalIngredient;
+
+  /// No description provided for @localBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get localBadge;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @myAllergensTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My hard allergens (EU-14)'**
+  String get myAllergensTitle;
+
+  /// No description provided for @myAllergensDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes containing these allergens are flagged and excluded when safe filtering is on.'**
+  String get myAllergensDesc;
+
+  /// No description provided for @myDietsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary preferences'**
+  String get myDietsTitle;
+
+  /// No description provided for @householdAllergensSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Active household allergens: {allergens}'**
+  String householdAllergensSummary(String allergens);
+
+  /// No description provided for @dietaryProfileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary profile saved'**
+  String get dietaryProfileSaved;
+
+  /// No description provided for @archiveRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive recipe'**
+  String get archiveRecipe;
+
+  /// No description provided for @recipeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe archived'**
+  String get recipeArchived;
+
+  /// No description provided for @recipeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe saved'**
+  String get recipeSaved;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr', 'nl'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'nl':
+      return AppLocalizationsNl();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

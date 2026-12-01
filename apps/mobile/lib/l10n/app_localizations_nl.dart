@@ -1,0 +1,334 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Dutch Flemish (`nl`).
+class AppLocalizationsNl extends AppLocalizations {
+  AppLocalizationsNl([String locale = 'nl']) : super(locale);
+
+  @override
+  String get appName => 'Flourish';
+
+  @override
+  String get signIn => 'Aanmelden';
+
+  @override
+  String get createAccount => 'Account aanmaken';
+
+  @override
+  String get signInSubtitle =>
+      'Meld je aan om maaltijden te plannen en samen boodschappen te doen.';
+
+  @override
+  String get createAccountSubtitle =>
+      'Maak een account aan om een huishouden te starten.';
+
+  @override
+  String get displayName => 'Weergavenaam';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get password => 'Wachtwoord';
+
+  @override
+  String get newPassword => 'Nieuw wachtwoord';
+
+  @override
+  String get passwordHelper => 'Minstens 12 tekens.';
+
+  @override
+  String get pleaseWait => 'Even geduld...';
+
+  @override
+  String get resetPasswordWithCode => 'Wachtwoord herstellen met herstelcode';
+
+  @override
+  String get resetPasswordTitle => 'Wachtwoord herstellen';
+
+  @override
+  String get resetPasswordDesc =>
+      'Voer een van je eenmalige herstelcodes in. Alle actieve sessies worden afgemeld.';
+
+  @override
+  String get recoveryCode => 'Herstelcode';
+
+  @override
+  String get resetting => 'Herstellen...';
+
+  @override
+  String get passwordResetSuccess =>
+      'Wachtwoord hersteld. Meld je aan met je nieuwe wachtwoord.';
+
+  @override
+  String serverLabel(String url) {
+    return 'Server: $url';
+  }
+
+  @override
+  String get householdsTitle => 'Huishoudens';
+
+  @override
+  String get newHousehold => 'Nieuw huishouden';
+
+  @override
+  String get newHouseholdSubtitle =>
+      'Geef het huishouden of de groep een naam.';
+
+  @override
+  String get householdName => 'Naam van huishouden';
+
+  @override
+  String get createHousehold => 'Huishouden aanmaken';
+
+  @override
+  String get joinHouseholdTitle => 'Lid worden van huishouden';
+
+  @override
+  String get joinHouseholdSubtitle =>
+      'Plak de uitnodigingslink of code die met je gedeeld is.';
+
+  @override
+  String get inviteLinkOrToken => 'Uitnodigingslink of code';
+
+  @override
+  String get joinHousehold => 'Lid worden';
+
+  @override
+  String get joinWithInvite => 'Deelnemen met uitnodiging';
+
+  @override
+  String get noHouseholdYet => 'Nog geen huishouden';
+
+  @override
+  String get noHouseholdHint =>
+      'Maak een huishouden aan of neem deel met een uitnodigingslink.';
+
+  @override
+  String get cancel => 'Annuleren';
+
+  @override
+  String get retry => 'Opnieuw proberen';
+
+  @override
+  String get save => 'Opslaan';
+
+  @override
+  String get saveSettings => 'Instellingen opslaan';
+
+  @override
+  String get saving => 'Opslaan...';
+
+  @override
+  String get accountAndSecurity => 'Account & Beveiliging';
+
+  @override
+  String get language => 'Taal';
+
+  @override
+  String get systemDefault => 'Systeemstandaard';
+
+  @override
+  String get recoveryCodes => 'Herstelcodes';
+
+  @override
+  String get recoveryCodesDesc =>
+      'Gebruik een eenmalige herstelcode om je wachtwoord te herstellen. Codes worden één keer getoond; nieuwe codes maken alle vorige ongeldig.';
+
+  @override
+  String get generateRecoveryCodes => 'Herstelcodes genereren';
+
+  @override
+  String get regenerateRecoveryCodes => 'Herstelcodes opnieuw genereren';
+
+  @override
+  String get copyAllCodes => 'Alle codes kopiëren';
+
+  @override
+  String get codesCopied => 'Herstelcodes gekopieerd naar klembord';
+
+  @override
+  String get signOut => 'Afmelden';
+
+  @override
+  String get tabRecipes => 'Recepten';
+
+  @override
+  String get tabMembers => 'Leden';
+
+  @override
+  String get tabInvites => 'Uitnodigingen';
+
+  @override
+  String get tabSettings => 'Instellingen';
+
+  @override
+  String get timezone => 'Tijdzone';
+
+  @override
+  String get householdTimezone => 'Tijdzone van huishouden';
+
+  @override
+  String get filterTimezones => 'Tijdzones filteren';
+
+  @override
+  String get deviceTimezone => 'Apparaattijdzone';
+
+  @override
+  String get trackingMode => 'Opvolgmodus';
+
+  @override
+  String get modePlan => 'Plannen';
+
+  @override
+  String get modeCook => 'Koken';
+
+  @override
+  String get modeOptimizer => 'Optimaliseren';
+
+  @override
+  String get allowMemberInvites => 'Leden mogen uitnodigen';
+
+  @override
+  String get allowMemberInvitesSubtitle =>
+      'Leden kunnen uitnodigingslinks aanmaken voor nieuwe personen.';
+
+  @override
+  String get ownerOnlySettings =>
+      'Alleen de eigenaar kan instellingen wijzigen.';
+
+  @override
+  String get ownerOnlyInvites => 'Alleen de eigenaar kan personen uitnodigen.';
+
+  @override
+  String get settingsSaved => 'Instellingen opgeslagen';
+
+  @override
+  String get recipesSearchHint => 'Recepten zoeken';
+
+  @override
+  String get safeForHousehold => 'Veilig voor huishouden';
+
+  @override
+  String get newRecipe => 'Nieuw recept';
+
+  @override
+  String get editRecipe => 'Recept bewerken';
+
+  @override
+  String get noRecipesYet => 'Nog geen recepten';
+
+  @override
+  String get noRecipesHint =>
+      'Voeg je eerste recept toe om het kookboek van je huishouden op te bouwen.';
+
+  @override
+  String get allergensAndDiet => 'Allergenen & Dieet';
+
+  @override
+  String get allergenDisclaimer =>
+      'Allergeenwaarschuwingen zijn informatief en vervangen geen medisch advies of het lezen van etiketten.';
+
+  @override
+  String get containsAllergens => 'Bevat (afgeleid)';
+
+  @override
+  String get mayContainAllergens => 'Kan sporen bevatten van';
+
+  @override
+  String allergenConflictWarning(String allergens) {
+    return 'Conflict met huishoudallergenen: $allergens';
+  }
+
+  @override
+  String servingsLabel(int count) {
+    return '$count porties';
+  }
+
+  @override
+  String versionBadge(int version) {
+    return 'v$version';
+  }
+
+  @override
+  String get ingredientsSection => 'Ingrediënten';
+
+  @override
+  String get stepsSection => 'Stappen';
+
+  @override
+  String get addIngredient => 'Ingrediënt toevoegen';
+
+  @override
+  String get addStep => 'Stap toevoegen';
+
+  @override
+  String get recipeTitle => 'Titel van recept';
+
+  @override
+  String get descriptionOptional => 'Beschrijving (optioneel)';
+
+  @override
+  String get servings => 'Porties';
+
+  @override
+  String get prepMinutes => 'Voorbereiding (min)';
+
+  @override
+  String get cookMinutes => 'Kooktijd (min)';
+
+  @override
+  String get cuisine => 'Keuken';
+
+  @override
+  String get mealFamily => 'Maaltijdtype';
+
+  @override
+  String get pickIngredient => 'Ingrediënt kiezen';
+
+  @override
+  String get searchIngredients => 'Ingrediënten zoeken';
+
+  @override
+  String get addLocalIngredient => 'Lokaal ingrediënt toevoegen';
+
+  @override
+  String get localBadge => 'Lokaal';
+
+  @override
+  String get quantity => 'Hoeveelheid';
+
+  @override
+  String get unit => 'Eenheid';
+
+  @override
+  String get myAllergensTitle => 'Mijn harde allergenen (EU-14)';
+
+  @override
+  String get myAllergensDesc =>
+      'Recepten met deze allergenen worden gemarkeerd en uitgesloten bij veilig filteren.';
+
+  @override
+  String get myDietsTitle => 'Dieetvoorkeuren';
+
+  @override
+  String householdAllergensSummary(String allergens) {
+    return 'Actieve huishoudallergenen: $allergens';
+  }
+
+  @override
+  String get dietaryProfileSaved => 'Dieetprofiel opgeslagen';
+
+  @override
+  String get archiveRecipe => 'Recept archiveren';
+
+  @override
+  String get recipeArchived => 'Recept gearchiveerd';
+
+  @override
+  String get recipeSaved => 'Recept opgeslagen';
+}

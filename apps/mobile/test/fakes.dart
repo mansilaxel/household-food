@@ -1,0 +1,693 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:household_food/app/app.dart';
+import 'package:household_food/core/config/app_config.dart';
+import 'package:household_food/core/config/timezones.dart';
+import 'package:household_food/core/l10n/locale_provider.dart';
+import 'package:household_food/core/network/api_client.dart';
+import 'package:household_food/core/network/api_exception.dart';
+import 'package:household_food/features/auth/data/auth_repository.dart';
+import 'package:household_food/features/auth/domain/auth_models.dart';
+import 'package:household_food/features/household/data/household_repository.dart';
+import 'package:household_food/features/household/domain/household_models.dart';
+import 'package:household_food/features/recipes/data/recipe_repository.dart';
+import 'package:household_food/features/recipes/domain/recipe_models.dart';
+import 'package:material_ui/material_ui.dart';
+
+const testSession = AuthSession(
+  user: AuthUser(
+    id: '00000000-0000-0000-0000-000000000010',
+    email: 'axel@example.com',
+    displayName: 'Axel',
+    createdAt: '2026-11-30T22:00:00Z',
+  ),
+  accessToken: 'test-access-token',
+  refreshToken: 'test-refresh-token',
+  refreshExpiresAt: '2026-12-30T22:00:00Z',
+);
+
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({
+    this.initialSession,
+    this.restoreCompleter,
+    this.failRestore = false,
+    this.loginError,
+    this.registerError,
+    this.recoverError,
+  });
+
+  AuthSession? initialSession;
+  Completer<AuthSession?>? restoreCompleter;
+  bool failRestore;
+  ApiException? loginError;
+  ApiException? registerError;
+  ApiException? recoverError;
+
+  bool loggedOut = false;
+  String? lastRecoveredEmail;
+  String? lastRecoveredCode;
+
+  @override
+  Future<AuthSession?> restore() async {
+    if (restoreCompleter != null) {
+      return restoreCompleter!.future;
+    }
+    if (failRestore) {
+      throw const ApiException(
+        code: 'network_error',
+        message: 'Cannot reach the server.',
+      );
+    }
+    return initialSession;
+  }
+
+  @override
+  Future<AuthSession> login({
+    required String email,
+    required String password,
+  }) async {
+    if (loginError != null) {
+      throw loginError!;
+    }
+    initialSession = AuthSession(
+      user: AuthUser(
+        id: testSession.user.id,
+        email: email,
+        displayName: 'Axel',
+        createdAt: testSession.user.createdAt,
+      ),
+      accessToken: testSession.accessToken,
+      refreshToken: testSession.refreshToken,
+      refreshExpiresAt: testSession.refreshExpiresAt,
+    );
+    return initialSession!;
+  }
+
+  @override
+  Future<AuthSession> register({
+    required String email,
+    required String displayName,
+    required String password,
+  }) async {
+    if (registerError != null) {
+      throw registerError!;
+    }
+    initialSession = AuthSession(
+      user: AuthUser(
+        id: testSession.user.id,
+        email: email,
+        displayName: displayName,
+        createdAt: testSession.user.createdAt,
+      ),
+      accessToken: testSession.accessToken,
+      refreshToken: testSession.refreshToken,
+      refreshExpiresAt: testSession.refreshExpiresAt,
+    );
+    return initialSession!;
+  }
+
+  @override
+  Future<AuthSession> refresh(AuthSession session) async => session;
+
+  @override
+  Future<void> logout(AuthSession session) async {
+    loggedOut = true;
+    initialSession = null;
+  }
+
+  @override
+  Future<List<String>> regenerateRecoveryCodes(String accessToken) async {
+    return const [
+      'AAAA-BBBB-CCCC-DDDD',
+      'EEEE-FFFF-2222-3333',
+      '4444-5555-6666-7777',
+    ];
+  }
+
+  @override
+  Future<void> recoverPassword({
+    required String email,
+    required String recoveryCode,
+    required String newPassword,
+  }) async {
+    if (recoverError != null) {
+      throw recoverError!;
+    }
+    lastRecoveredEmail = email;
+    lastRecoveredCode = recoveryCode;
+  }
+}
+
+class FakeHouseholdRepository extends HouseholdRepository {
+  FakeHouseholdRepository({
+    List<Household>? households,
+    Map<String, List<HouseholdMember>>? membersByHousehold,
+    Map<String, List<PendingInvitation>>? invitationsByHousehold,
+    this.failList = false,
+  }) : households = List.of(households ?? const []),
+       membersByHousehold = {
+         for (final entry in (membersByHousehold ?? const {}).entries)
+           entry.key: List.of(entry.value),
+       },
+       invitationsByHousehold = {
+         for (final entry in (invitationsByHousehold ?? const {}).entries)
+           entry.key: List.of(entry.value),
+       },
+       super(ApiClient(baseUrl: Uri.parse('http://localhost:8080')));
+
+  final List<Household> households;
+  final Map<String, List<HouseholdMember>> membersByHousehold;
+  final Map<String, List<PendingInvitation>> invitationsByHousehold;
+  bool failList;
+
+  int _idSeq = 1;
+  String? lastAcceptedToken;
+  String? transferredToUserId;
+  bool leftHousehold = false;
+
+  @override
+  Future<List<Household>> list(String accessToken) async {
+    if (failList) {
+      throw const ApiException(
+        code: 'network_error',
+        message: 'Could not reach API',
+      );
+    }
+    return List.of(households);
+  }
+
+  @override
+  Future<Household> create(
+    String accessToken,
+    String name, {
+    String? timezone,
+  }) async {
+    final id = '00000000-0000-0000-0000-00000000000${_idSeq++}';
+    final created = Household(
+      id: id,
+      name: name,
+      timezone: timezone ?? 'UTC',
+      trackingMode: 'plan_only',
+      allowMemberInvites: false,
+      role: 'owner',
+      createdAt: '2026-11-30T22:00:00Z',
+    );
+    households.add(created);
+    membersByHousehold[id] = [
+      HouseholdMember(
+        userId: testSession.user.id,
+        email: testSession.user.email,
+        displayName: testSession.user.displayName,
+        role: 'owner',
+        joinedAt: '2026-11-30T22:00:00Z',
+      ),
+    ];
+    return created;
+  }
+
+  @override
+  Future<Household> update(
+    String accessToken,
+    String householdId, {
+    String? name,
+    String? timezone,
+    String? trackingMode,
+    bool? allowMemberInvites,
+  }) async {
+    final idx = households.indexWhere((h) => h.id == householdId);
+    final old = households[idx];
+    final updated = Household(
+      id: old.id,
+      name: name ?? old.name,
+      timezone: timezone ?? old.timezone,
+      trackingMode: trackingMode ?? old.trackingMode,
+      allowMemberInvites: allowMemberInvites ?? old.allowMemberInvites,
+      role: old.role,
+      createdAt: old.createdAt,
+    );
+    households[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<List<HouseholdMember>> listMembers(
+    String accessToken,
+    String householdId,
+  ) async {
+    return List.of(membersByHousehold[householdId] ?? const []);
+  }
+
+  @override
+  Future<HouseholdMember> changeMemberRole(
+    String accessToken,
+    String householdId,
+    String userId,
+    String role,
+  ) async {
+    final list = membersByHousehold[householdId]!;
+    final idx = list.indexWhere((m) => m.userId == userId);
+    final old = list[idx];
+    final updated = HouseholdMember(
+      userId: old.userId,
+      email: old.email,
+      displayName: old.displayName,
+      role: role,
+      joinedAt: old.joinedAt,
+    );
+    list[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> removeMember(
+    String accessToken,
+    String householdId,
+    String userId,
+  ) async {
+    membersByHousehold[householdId]?.removeWhere((m) => m.userId == userId);
+  }
+
+  @override
+  Future<void> leave(String accessToken, String householdId) async {
+    leftHousehold = true;
+    households.removeWhere((h) => h.id == householdId);
+  }
+
+  @override
+  Future<void> transferOwnership(
+    String accessToken,
+    String householdId,
+    String targetUserId,
+  ) async {
+    transferredToUserId = targetUserId;
+    final idx = households.indexWhere((h) => h.id == householdId);
+    final old = households[idx];
+    households[idx] = Household(
+      id: old.id,
+      name: old.name,
+      timezone: old.timezone,
+      trackingMode: old.trackingMode,
+      allowMemberInvites: old.allowMemberInvites,
+      role: 'member',
+      createdAt: old.createdAt,
+    );
+  }
+
+  @override
+  Future<List<PendingInvitation>> listInvitations(
+    String accessToken,
+    String householdId,
+  ) async {
+    return List.of(invitationsByHousehold[householdId] ?? const []);
+  }
+
+  @override
+  Future<CreatedInvitation> createInvitation(
+    String accessToken,
+    String householdId,
+    String role,
+  ) async {
+    final id = 'inv-${_idSeq++}';
+    final token = 'secret-token-$id';
+    final pending = PendingInvitation(
+      id: id,
+      role: role,
+      createdAt: '2026-11-30T22:00:00Z',
+      expiresAt: '2026-12-07T22:00:00Z',
+    );
+    invitationsByHousehold.putIfAbsent(householdId, () => []).add(pending);
+    return CreatedInvitation(
+      id: id,
+      token: token,
+      role: role,
+      expiresAt: pending.expiresAt,
+    );
+  }
+
+  @override
+  Future<void> revokeInvitation(
+    String accessToken,
+    String householdId,
+    String invitationId,
+  ) async {
+    invitationsByHousehold[householdId]?.removeWhere(
+      (i) => i.id == invitationId,
+    );
+  }
+
+  @override
+  Future<Household> acceptInvitation(String accessToken, String token) async {
+    lastAcceptedToken = token.trim().replaceFirst('flourish://invite/', '');
+    final joined = Household(
+      id: '00000000-0000-0000-0000-000000000099',
+      name: 'Shared Kitchen',
+      timezone: 'Europe/Brussels',
+      trackingMode: 'cook',
+      allowMemberInvites: false,
+      role: 'member',
+      createdAt: '2026-11-30T22:00:00Z',
+    );
+    households.add(joined);
+    return joined;
+  }
+}
+
+class FakeLocaleStore implements LocaleStore {
+  FakeLocaleStore([this._code]);
+
+  String? _code;
+
+  @override
+  Future<String?> read() async => _code;
+
+  @override
+  Future<void> write(String? code) async {
+    _code = code;
+  }
+}
+
+class FakeRecipeRepository extends RecipeRepository {
+  FakeRecipeRepository({
+    List<IngredientItem>? ingredients,
+    List<RecipeDetail>? recipes,
+    List<String>? householdAllergens,
+  }) : ingredients = List.of(
+         ingredients ??
+             const [
+               IngredientItem(
+                 id: 'ing-milk',
+                 isLocal: false,
+                 categoryCode: 'dairy_eggs',
+                 defaultUnitCode: 'ml',
+                 defaultUnitDimension: 'volume',
+                 name: 'Milk',
+                 allergens: ['milk'],
+               ),
+               IngredientItem(
+                 id: 'ing-onion',
+                 isLocal: false,
+                 categoryCode: 'vegetables',
+                 defaultUnitCode: 'pcs',
+                 defaultUnitDimension: 'count',
+                 name: 'Onion',
+                 allergens: [],
+               ),
+             ],
+       ),
+       recipes = List.of(recipes ?? const []),
+       memberAllergens = List.of(householdAllergens ?? const []),
+       super(ApiClient(baseUrl: Uri.parse('http://localhost:8080')));
+
+  final List<IngredientItem> ingredients;
+  final List<RecipeDetail> recipes;
+  final List<String> memberAllergens;
+  final List<DietPreference> memberDiets = [];
+
+  int _seq = 1;
+
+  static const sampleMetadata = CatalogMetadata(
+    units: [
+      UnitItem(code: 'g', dimension: 'mass', symbol: 'g', name: 'gram'),
+      UnitItem(
+        code: 'ml',
+        dimension: 'volume',
+        symbol: 'ml',
+        name: 'milliliter',
+      ),
+      UnitItem(code: 'pcs', dimension: 'count', symbol: 'pcs', name: 'piece'),
+    ],
+    allergens: [
+      TaxonomyItem(code: 'milk', name: 'Milk'),
+      TaxonomyItem(code: 'gluten', name: 'Gluten'),
+      TaxonomyItem(code: 'nuts', name: 'Tree nuts'),
+    ],
+    categories: [
+      TaxonomyItem(code: 'vegetables', name: 'Vegetables'),
+      TaxonomyItem(code: 'dairy_eggs', name: 'Dairy & Eggs'),
+      TaxonomyItem(code: 'herbs_spices', name: 'Herbs & Spices'),
+    ],
+    cuisines: [
+      TaxonomyItem(code: 'belgian', name: 'Belgian'),
+      TaxonomyItem(code: 'italian', name: 'Italian'),
+    ],
+    diets: [
+      TaxonomyItem(code: 'vegetarian', name: 'Vegetarian'),
+      TaxonomyItem(code: 'vegan', name: 'Vegan'),
+    ],
+    mealFamilies: [
+      TaxonomyItem(code: 'dinner', name: 'Dinner'),
+      TaxonomyItem(code: 'lunch', name: 'Lunch'),
+    ],
+  );
+
+  @override
+  Future<CatalogMetadata> getMetadata(String accessToken) async =>
+      sampleMetadata;
+
+  @override
+  Future<List<IngredientItem>> listIngredients(
+    String accessToken,
+    String householdId, {
+    String? query,
+    String? category,
+  }) async {
+    final q = (query ?? '').trim().toLowerCase();
+    return ingredients
+        .where((i) => q.isEmpty || i.name.toLowerCase().contains(q))
+        .toList();
+  }
+
+  @override
+  Future<IngredientItem> createLocalIngredient(
+    String accessToken,
+    String householdId, {
+    required String name,
+    required String categoryCode,
+    required String defaultUnitCode,
+    required List<String> allergens,
+  }) async {
+    final unit = sampleMetadata.units.firstWhere(
+      (u) => u.code == defaultUnitCode,
+      orElse: () => sampleMetadata.units.first,
+    );
+    final created = IngredientItem(
+      id: 'local-ing-${_seq++}',
+      isLocal: true,
+      categoryCode: categoryCode,
+      defaultUnitCode: defaultUnitCode,
+      defaultUnitDimension: unit.dimension,
+      name: name,
+      allergens: allergens,
+    );
+    ingredients.insert(0, created);
+    return created;
+  }
+
+  @override
+  Future<DietaryProfile> getDietaryProfile(
+    String accessToken,
+    String householdId,
+  ) async {
+    return DietaryProfile(
+      memberAllergens: List.of(memberAllergens),
+      memberDiets: List.of(memberDiets),
+      householdAllergens: List.of(memberAllergens),
+    );
+  }
+
+  @override
+  Future<DietaryProfile> updateDietaryProfile(
+    String accessToken,
+    String householdId, {
+    required List<String> allergens,
+    required List<DietPreference> diets,
+  }) async {
+    memberAllergens
+      ..clear()
+      ..addAll(allergens);
+    memberDiets
+      ..clear()
+      ..addAll(diets);
+    return getDietaryProfile(accessToken, householdId);
+  }
+
+  @override
+  Future<List<RecipeSummary>> listRecipes(
+    String accessToken,
+    String householdId, {
+    String? query,
+    bool safeOnly = false,
+  }) async {
+    final q = (query ?? '').trim().toLowerCase();
+    final out = <RecipeSummary>[];
+    for (final r in recipes) {
+      if (q.isNotEmpty && !r.title.toLowerCase().contains(q)) continue;
+      final conflicts = {
+        ...r.derivedAllergens,
+        ...r.mayContainAllergens,
+      }.where(memberAllergens.contains).toList();
+      if (safeOnly && conflicts.isNotEmpty) continue;
+      out.add(
+        RecipeSummary(
+          id: r.id,
+          currentVersionId: r.currentVersionId,
+          versionNumber: r.versionNumber,
+          title: r.title,
+          description: r.description,
+          servings: r.servings,
+          prepMinutes: r.prepMinutes,
+          cookMinutes: r.cookMinutes,
+          cuisineCode: r.cuisineCode,
+          mealFamilyCode: r.mealFamilyCode,
+          diets: r.diets,
+          tags: r.tags,
+          derivedAllergens: r.derivedAllergens,
+          mayContainAllergens: r.mayContainAllergens,
+          conflictingAllergens: conflicts,
+          hasAllergenConflict: conflicts.isNotEmpty,
+        ),
+      );
+    }
+    return out;
+  }
+
+  @override
+  Future<RecipeDetail> getRecipe(
+    String accessToken,
+    String householdId,
+    String recipeId,
+  ) async {
+    final r = recipes.firstWhere((e) => e.id == recipeId);
+    final conflicts = {
+      ...r.derivedAllergens,
+      ...r.mayContainAllergens,
+    }.where(memberAllergens.contains).toList();
+    return RecipeDetail(
+      id: r.id,
+      currentVersionId: r.currentVersionId,
+      versionNumber: r.versionNumber,
+      title: r.title,
+      description: r.description,
+      servings: r.servings,
+      prepMinutes: r.prepMinutes,
+      cookMinutes: r.cookMinutes,
+      cuisineCode: r.cuisineCode,
+      mealFamilyCode: r.mealFamilyCode,
+      notes: r.notes,
+      ingredients: r.ingredients,
+      steps: r.steps,
+      diets: r.diets,
+      tags: r.tags,
+      derivedAllergens: r.derivedAllergens,
+      mayContainAllergens: r.mayContainAllergens,
+      conflictingAllergens: conflicts,
+      hasAllergenConflict: conflicts.isNotEmpty,
+    );
+  }
+
+  @override
+  Future<RecipeDetail> createRecipe(
+    String accessToken,
+    String householdId,
+    Map<String, dynamic> payload,
+  ) async {
+    final id = 'rec-${_seq++}';
+    final ingInputs = payload['ingredients'] as List<dynamic>;
+    final lines = <RecipeIngredientLine>[];
+    final derived = <String>{};
+    for (final raw in ingInputs) {
+      final map = raw as Map<String, dynamic>;
+      final ing = ingredients.firstWhere((i) => i.id == map['ingredient_id']);
+      derived.addAll(ing.allergens);
+      lines.add(
+        RecipeIngredientLine(
+          id: 'line-${_seq++}',
+          ingredientId: ing.id,
+          ingredientName: ing.name,
+          isLocalIngredient: ing.isLocal,
+          quantity: map['quantity'].toString(),
+          unitCode: map['unit_code'] as String,
+          unitSymbol: map['unit_code'] as String,
+          preparationNote: '',
+          allergens: ing.allergens,
+        ),
+      );
+    }
+    final stepStrings = (payload['steps'] as List<dynamic>).cast<String>();
+    final detail = RecipeDetail(
+      id: id,
+      currentVersionId: 'ver-$id-1',
+      versionNumber: 1,
+      title: payload['title'] as String,
+      description: (payload['description'] as String?) ?? '',
+      servings: payload['servings'] as int,
+      prepMinutes: payload['prep_minutes'] as int?,
+      cookMinutes: payload['cook_minutes'] as int?,
+      cuisineCode: payload['cuisine_code'] as String?,
+      mealFamilyCode: payload['meal_family_code'] as String?,
+      notes: '',
+      ingredients: lines,
+      steps: [
+        for (var i = 0; i < stepStrings.length; i++)
+          RecipeStep(stepNumber: i + 1, instruction: stepStrings[i]),
+      ],
+      diets: ((payload['diets'] as List<dynamic>?) ?? const []).cast<String>(),
+      tags: const [],
+      derivedAllergens: derived.toList(),
+      mayContainAllergens:
+          ((payload['may_contain_allergens'] as List<dynamic>?) ?? const [])
+              .cast<String>(),
+      conflictingAllergens: const [],
+      hasAllergenConflict: false,
+    );
+    recipes.add(detail);
+    return getRecipe(accessToken, householdId, id);
+  }
+
+  @override
+  Future<void> archiveRecipe(
+    String accessToken,
+    String householdId,
+    String recipeId,
+  ) async {
+    recipes.removeWhere((r) => r.id == recipeId);
+  }
+}
+
+void usePhoneViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
+Widget buildTestApp({
+  required FakeAuthRepository authRepo,
+  FakeHouseholdRepository? householdRepo,
+  FakeRecipeRepository? recipeRepo,
+  String deviceTimezone = 'Europe/Brussels',
+  String? initialLocaleCode,
+}) {
+  return ProviderScope(
+    retry: (_, _) => null,
+    overrides: [
+      appConfigProvider.overrideWithValue(
+        AppConfig(apiBaseUrl: Uri.parse('http://localhost:8080')),
+      ),
+      localeStoreProvider.overrideWithValue(FakeLocaleStore(initialLocaleCode)),
+      deviceTimezoneProvider.overrideWith((ref) async => deviceTimezone),
+      authRepositoryProvider.overrideWithValue(authRepo),
+      householdRepositoryProvider.overrideWithValue(
+        householdRepo ?? FakeHouseholdRepository(),
+      ),
+      recipeRepositoryProvider.overrideWithValue(
+        recipeRepo ?? FakeRecipeRepository(),
+      ),
+    ],
+    child: const HouseholdFoodApp(),
+  );
+}
