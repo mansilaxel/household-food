@@ -376,4 +376,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get safeBadge => 'Safe';
+
+  @override
+  String get allergenWarningBadge => 'Allergens';
+
+  @override
+  String get allergenInfoTitle => 'Allergen information';
+
+  @override
+  String get noAllergensDetected =>
+      'No EU-14 allergens detected in this recipe.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get done => 'Done';
 }

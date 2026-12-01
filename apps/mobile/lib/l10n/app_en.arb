@@ -119,5 +119,12 @@
   "errorStartupTitle": "Could not start the app.",
   "errorStartupSubtitle": "Check your connection and try again.",
   "errorLoadHousehold": "Could not load your household.",
-  "errorGeneric": "Something went wrong. Please try again."
+  "errorGeneric": "Something went wrong. Please try again.",
+  "filters": "Filters",
+  "safeBadge": "Safe",
+  "allergenWarningBadge": "Allergens",
+  "allergenInfoTitle": "Allergen information",
+  "noAllergensDetected": "No EU-14 allergens detected in this recipe.",
+  "close": "Close",
+  "done": "Done"
 }

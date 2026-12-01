@@ -6,9 +6,9 @@ import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
 import '../../household/domain/household_models.dart';
+import '../../household/presentation/household_controller.dart';
 import '../data/recipe_repository.dart';
 import '../domain/recipe_models.dart';
-import 'dietary_profile_screen.dart';
 import 'recipe_detail_screen.dart';
 import 'recipe_editor_screen.dart';
 
@@ -70,21 +70,153 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
     }
   }
 
-  Future<void> _openDietaryProfile() async {
-    final meta = _metadata;
-    if (meta == null) return;
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => DietaryProfileScreen(
-          session: widget.session,
-          household: widget.household,
-          metadata: meta,
-        ),
-      ),
+  Future<void> _openFilters() async {
+    final l10n = AppLocalizations.of(context);
+    var safeOnly = _safeOnly;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final theme = Theme.of(context);
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.filters,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: const Icon(Icons.shield_outlined),
+                      title: Text(l10n.safeForHousehold),
+                      value: safeOnly,
+                      onChanged: (value) {
+                        setModalState(() => safeOnly = value);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.done),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
-    if (changed == true) {
+
+    if (safeOnly != _safeOnly && mounted) {
+      setState(() => _safeOnly = safeOnly);
       await _load();
     }
+  }
+
+  Future<void> _showAllergenInfo(
+    RecipeSummary recipe,
+    CatalogMetadata meta,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final derivedNames = recipe.derivedAllergens
+        .map(meta.allergenName)
+        .toList();
+    final mayContainNames = recipe.mayContainAllergens
+        .map(meta.allergenName)
+        .toList();
+    final conflictNames = recipe.conflictingAllergens
+        .map(meta.allergenName)
+        .toList();
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          icon: Icon(
+            recipe.hasAllergenConflict
+                ? Icons.warning_amber_rounded
+                : Icons.verified_user_outlined,
+            color: recipe.hasAllergenConflict
+                ? theme.colorScheme.error
+                : theme.colorScheme.primary,
+          ),
+          title: Text(l10n.allergenInfoTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (recipe.hasAllergenConflict) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    l10n.allergenConflictWarning(conflictNames.join(', ')),
+                    style: TextStyle(
+                      color: theme.colorScheme.onErrorContainer,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (derivedNames.isEmpty && mayContainNames.isEmpty)
+                Text(l10n.noAllergensDetected)
+              else ...[
+                if (derivedNames.isNotEmpty) ...[
+                  Text(
+                    l10n.containsAllergens,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(derivedNames.join(', ')),
+                  const SizedBox(height: 10),
+                ],
+                if (mayContainNames.isNotEmpty) ...[
+                  Text(
+                    l10n.mayContainAllergens,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(mayContainNames.join(', ')),
+                  const SizedBox(height: 10),
+                ],
+              ],
+              const SizedBox(height: 4),
+              Text(
+                l10n.allergenDisclaimer,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.close),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _createRecipe() async {
@@ -125,52 +257,35 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
+    ref.listen<int>(recipesRefreshTickProvider, (_, _) {
+      _load();
+    });
+
     return Scaffold(
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  decoration: InputDecoration(
-                    hintText: l10n.recipesSearchHint,
-                    prefixIcon: const Icon(Icons.search),
-                  ),
-                  onChanged: (value) {
-                    _query = value;
-                    _load();
-                  },
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      FilterChip(
-                        selected: _safeOnly,
-                        avatar: const Icon(Icons.shield_outlined, size: 18),
-                        label: Text(l10n.safeForHousehold),
-                        onSelected: (value) {
-                          setState(() => _safeOnly = value);
-                          _load();
-                        },
-                      ),
-                      TextButton.icon(
-                        onPressed: _metadata == null
-                            ? null
-                            : _openDietaryProfile,
-                        icon: const Icon(Icons.health_and_safety_outlined),
-                        label: Text(l10n.allergensAndDiet),
-                      ),
-                    ],
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: l10n.recipesSearchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  tooltip: l10n.filters,
+                  onPressed: _openFilters,
+                  icon: Badge(
+                    isLabelVisible: _safeOnly,
+                    child: Icon(
+                      Icons.tune,
+                      color: _safeOnly ? theme.colorScheme.primary : null,
+                    ),
                   ),
                 ),
-              ],
+              ),
+              onChanged: (value) {
+                _query = value;
+                _load();
+              },
             ),
           ),
           Expanded(
@@ -249,9 +364,14 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
                                           style: theme.textTheme.titleMedium,
                                         ),
                                       ),
-                                      Text(
-                                        l10n.versionBadge(recipe.versionNumber),
-                                        style: theme.textTheme.labelSmall,
+                                      const SizedBox(width: 8),
+                                      _AllergenBadge(
+                                        hasConflict: recipe.hasAllergenConflict,
+                                        label: recipe.hasAllergenConflict
+                                            ? l10n.allergenWarningBadge
+                                            : l10n.safeBadge,
+                                        onTap: () =>
+                                            _showAllergenInfo(recipe, meta),
                                       ),
                                     ],
                                   ),
@@ -263,38 +383,12 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
                                         '${recipe.totalMinutes} min',
                                       if (recipe.cuisineCode != null)
                                         meta.cuisineName(recipe.cuisineCode)!,
+                                      l10n.versionBadge(recipe.versionNumber),
                                     ].join(' · '),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
-                                  if (recipe.hasAllergenConflict) ...[
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.warning_amber_rounded,
-                                          size: 16,
-                                          color: theme.colorScheme.error,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Expanded(
-                                          child: Text(
-                                            l10n.allergenConflictWarning(
-                                              recipe.conflictingAllergens
-                                                  .map(meta.allergenName)
-                                                  .join(', '),
-                                            ),
-                                            style: TextStyle(
-                                              color: theme.colorScheme.error,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),
@@ -313,6 +407,61 @@ class _RecipesTabState extends ConsumerState<RecipesTab> {
               label: Text(l10n.newRecipe),
             )
           : null,
+    );
+  }
+}
+
+class _AllergenBadge extends StatelessWidget {
+  const _AllergenBadge({
+    required this.hasConflict,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool hasConflict;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final background = hasConflict
+        ? theme.colorScheme.errorContainer
+        : theme.colorScheme.primaryContainer;
+    final foreground = hasConflict
+        ? theme.colorScheme.onErrorContainer
+        : theme.colorScheme.onPrimaryContainer;
+
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                hasConflict
+                    ? Icons.warning_amber_rounded
+                    : Icons.verified_user_outlined,
+                size: 14,
+                color: foreground,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

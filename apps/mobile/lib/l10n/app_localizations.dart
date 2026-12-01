@@ -789,6 +789,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @safeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe'**
+  String get safeBadge;
+
+  /// No description provided for @allergenWarningBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergens'**
+  String get allergenWarningBadge;
+
+  /// No description provided for @allergenInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergen information'**
+  String get allergenInfoTitle;
+
+  /// No description provided for @noAllergensDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No EU-14 allergens detected in this recipe.'**
+  String get noAllergensDetected;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
 }
 
 class _AppLocalizationsDelegate

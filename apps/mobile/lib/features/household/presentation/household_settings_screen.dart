@@ -3,11 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/timezones.dart';
-import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/auth_models.dart';
-import '../../auth/presentation/account_screen.dart';
 import '../../recipes/data/recipe_repository.dart';
 import '../../recipes/presentation/dietary_profile_screen.dart';
 import '../data/household_repository.dart';
@@ -30,7 +28,7 @@ class HouseholdSettingsScreen extends ConsumerWidget {
           .read(recipeRepositoryProvider)
           .getMetadata(session.accessToken);
       if (!context.mounted) return;
-      await Navigator.of(context).push<bool>(
+      final changed = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => DietaryProfileScreen(
             session: session,
@@ -39,6 +37,9 @@ class HouseholdSettingsScreen extends ConsumerWidget {
           ),
         ),
       );
+      if (changed == true) {
+        ref.read(recipesRefreshTickProvider.notifier).bump();
+      }
     } on ApiException catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
@@ -53,27 +54,19 @@ class HouseholdSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final household = ref.watch(activeHouseholdProvider);
     final households = ref.watch(householdControllerProvider).value ?? const [];
-    final activeLanguage = ref.watch(effectiveLanguageCodeProvider);
 
     if (household == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.householdAndSettings)),
+        appBar: AppBar(title: Text(l10n.householdSection)),
         body: const SizedBox.shrink(),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.householdAndSettings)),
+      appBar: AppBar(title: Text(l10n.householdSection)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            l10n.householdSection,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
           Card(
             child: Column(
               children: [
@@ -123,6 +116,12 @@ class HouseholdSettingsScreen extends ConsumerWidget {
                   },
                 ),
                 ListTile(
+                  leading: const Icon(Icons.health_and_safety_outlined),
+                  title: Text(l10n.allergensAndDiet),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openDietaryProfile(context, ref, household),
+                ),
+                ListTile(
                   leading: const Icon(Icons.tune_outlined),
                   title: Text(l10n.householdSettings),
                   trailing: const Icon(Icons.chevron_right),
@@ -137,12 +136,6 @@ class HouseholdSettingsScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                ListTile(
-                  leading: const Icon(Icons.health_and_safety_outlined),
-                  title: Text(l10n.allergensAndDiet),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openDietaryProfile(context, ref, household),
-                ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.swap_horiz_outlined),
@@ -154,81 +147,6 @@ class HouseholdSettingsScreen extends ConsumerWidget {
                   onTap: () => showSwitchHouseholdSheet(context, ref),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.appAndAccountSection,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.translate, color: theme.colorScheme.primary),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.language,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final option in const [
-                        ('en', 'English'),
-                        ('nl', 'Nederlands'),
-                        ('fr', 'Français'),
-                      ])
-                        ChoiceChip(
-                          label: Text(option.$2),
-                          selected: activeLanguage == option.$1,
-                          onSelected: (selected) {
-                            if (selected) {
-                              ref
-                                  .read(localeControllerProvider.notifier)
-                                  .setLocaleCode(option.$1);
-                            }
-                          },
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: theme.colorScheme.secondaryContainer,
-                foregroundColor: theme.colorScheme.onSecondaryContainer,
-                child: const Icon(Icons.manage_accounts_outlined),
-              ),
-              title: Text(l10n.accountAndSecurity),
-              subtitle: Text(
-                '${session.user.displayName} · ${session.user.email}',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => AccountScreen(session: session),
-                  ),
-                );
-              },
             ),
           ),
         ],

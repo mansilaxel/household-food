@@ -114,5 +114,12 @@
   "errorStartupTitle": "Impossible de démarrer l'application.",
   "errorStartupSubtitle": "Vérifiez votre connexion et réessayez.",
   "errorLoadHousehold": "Impossible de charger votre foyer.",
-  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer."
+  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+  "filters": "Filtres",
+  "safeBadge": "Sûr",
+  "allergenWarningBadge": "Allergènes",
+  "allergenInfoTitle": "Informations sur les allergènes",
+  "noAllergensDetected": "Aucun allergène UE-14 détecté dans cette recette.",
+  "close": "Fermer",
+  "done": "Terminé"
 }

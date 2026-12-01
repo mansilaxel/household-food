@@ -379,4 +379,26 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Er is iets misgegaan. Probeer het opnieuw.';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get safeBadge => 'Veilig';
+
+  @override
+  String get allergenWarningBadge => 'Allergenen';
+
+  @override
+  String get allergenInfoTitle => 'Allergeeninformatie';
+
+  @override
+  String get noAllergensDetected =>
+      'Geen EU-14 allergenen gevonden in dit recept.';
+
+  @override
+  String get close => 'Sluiten';
+
+  @override
+  String get done => 'Klaar';
 }

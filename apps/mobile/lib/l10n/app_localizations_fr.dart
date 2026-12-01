@@ -381,4 +381,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Une erreur s\'est produite. Veuillez réessayer.';
+
+  @override
+  String get filters => 'Filtres';
+
+  @override
+  String get safeBadge => 'Sûr';
+
+  @override
+  String get allergenWarningBadge => 'Allergènes';
+
+  @override
+  String get allergenInfoTitle => 'Informations sur les allergènes';
+
+  @override
+  String get noAllergensDetected =>
+      'Aucun allergène UE-14 détecté dans cette recette.';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get done => 'Terminé';
 }

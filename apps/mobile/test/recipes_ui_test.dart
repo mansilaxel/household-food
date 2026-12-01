@@ -91,22 +91,38 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Creamy Soup'), findsOneWidget);
+      expect(find.text('Safe'), findsOneWidget);
 
-      // Set Milk as hard allergen in Allergens & Diet.
+      // Set Milk as hard allergen in Household -> Allergens & Diet.
+      await tester.tap(find.byTooltip('Household'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Allergens & Diet'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Milk'));
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
 
-      // Recipe now shows allergen conflict warning.
+      // Return to Recipes: badge now shows Allergens warning; tapping it shows danger details.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Allergens'), findsOneWidget);
+      await tester.tap(find.text('Allergens'));
+      await tester.pumpAndSettle();
+      expect(find.text('Allergen information'), findsOneWidget);
       expect(
         find.text('Conflicts with household allergens: Milk'),
         findsOneWidget,
       );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
 
-      // Toggle Safe for household -> recipe is hard-excluded.
+      // Open search-bar Filters sheet and toggle Safe for household -> recipe is hard-excluded.
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Safe for household'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(find.text('Creamy Soup'), findsNothing);
       expect(find.text('No recipes yet'), findsOneWidget);

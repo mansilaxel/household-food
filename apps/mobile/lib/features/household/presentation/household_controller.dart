@@ -155,3 +155,15 @@ final activeHouseholdProvider = Provider<Household?>((ref) {
   }
   return households.first;
 });
+
+final recipesRefreshTickProvider =
+    NotifierProvider<RecipesRefreshTickController, int>(
+      RecipesRefreshTickController.new,
+    );
+
+class RecipesRefreshTickController extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state = state + 1;
+}

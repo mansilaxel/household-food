@@ -81,16 +81,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Lands directly in Recipes with household name in AppBar, no badge list.
+      // Lands directly in Recipes with clean AppBar (no household list/subtitle).
       expect(find.text('Recipes'), findsOneWidget);
-      expect(find.text('Our Kitchen'), findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+      expect(find.byTooltip('Household'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       expect(householdRepo.households.first.timezone, 'Europe/Brussels');
 
-      // Open Household & Settings -> Switch or add household -> Join with invite.
-      await tester.tap(find.byTooltip('Household & Settings'));
+      // Open Household -> Switch or add household -> Join with invite.
+      await tester.tap(find.byTooltip('Household'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Our Kitchen'), findsOneWidget);
       expect(find.text('Owner · Plan only'), findsOneWidget);
       await tester.tap(find.text('Switch or add household'));
       await tester.pumpAndSettle();
@@ -110,14 +111,8 @@ void main() {
       expect(find.text('Shared Kitchen'), findsOneWidget);
       expect(find.text('Member · Cook mode'), findsOneWidget);
 
-      // Back to MainShell: switcher chevron now appears because there are 2 households.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Shared Kitchen'), findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
-
-      // Switch back to Our Kitchen from the AppBar switcher.
-      await tester.tap(find.text('Shared Kitchen'));
+      // Switch back to Our Kitchen via Household switcher sheet.
+      await tester.tap(find.text('Switch or add household'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Our Kitchen'));
       await tester.pumpAndSettle();
@@ -172,11 +167,11 @@ void main() {
 
       // Lands directly on Recipes, not a household list.
       expect(find.text('Recipes'), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
 
-      // Open Household & Settings.
-      await tester.tap(find.byTooltip('Household & Settings'));
+      // Open Household menu.
+      await tester.tap(find.byTooltip('Household'));
       await tester.pumpAndSettle();
+      expect(find.text('Home'), findsOneWidget);
 
       // Members: change Sam from member -> restricted.
       await tester.tap(find.text('Members'));
@@ -288,8 +283,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Open Household & Settings directly from MainShell.
-    await tester.tap(find.byTooltip('Household & Settings'));
+    // Open Household menu directly from MainShell.
+    await tester.tap(find.byTooltip('Household'));
     await tester.pumpAndSettle();
 
     // Invites blocked for restricted member.

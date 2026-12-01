@@ -114,5 +114,12 @@
   "errorStartupTitle": "Kan de app niet starten.",
   "errorStartupSubtitle": "Controleer je verbinding en probeer opnieuw.",
   "errorLoadHousehold": "Kan je huishouden niet laden.",
-  "errorGeneric": "Er is iets misgegaan. Probeer het opnieuw."
+  "errorGeneric": "Er is iets misgegaan. Probeer het opnieuw.",
+  "filters": "Filters",
+  "safeBadge": "Veilig",
+  "allergenWarningBadge": "Allergenen",
+  "allergenInfoTitle": "Allergeeninformatie",
+  "noAllergensDetected": "Geen EU-14 allergenen gevonden in dit recept.",
+  "close": "Sluiten",
+  "done": "Klaar"
 }
