@@ -50,7 +50,10 @@ UPDATE ingredient_categories SET shopping_category_code = CASE code
     ELSE 'other'
 END;
 
--- Migrate existing shopping_list_items category codes before switching FK.
+-- Drop the old FK to ingredient_categories BEFORE remapping existing rows to shopping_categories.
+ALTER TABLE shopping_list_items
+    DROP CONSTRAINT shopping_list_items_category_code_fkey;
+
 UPDATE shopping_list_items
 SET category_code = CASE category_code
     WHEN 'vegetables' THEN 'produce'
@@ -58,9 +61,6 @@ SET category_code = CASE category_code
     WHEN 'legumes_nuts' THEN 'canned_jarred'
     ELSE category_code
 END;
-
-ALTER TABLE shopping_list_items
-    DROP CONSTRAINT shopping_list_items_category_code_fkey;
 
 ALTER TABLE shopping_list_items
     ADD CONSTRAINT shopping_list_items_category_code_fkey
