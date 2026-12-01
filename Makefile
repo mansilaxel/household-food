@@ -3,7 +3,7 @@ COMPOSE := docker compose --env-file .env -f infrastructure/compose.yaml
 
 .DEFAULT_GOAL := help
 
-.PHONY: help env up db-up db-wait down clean logs ps api fmt fmt-check lint test test-api test-mobile check apk
+.PHONY: help env up db-up db-wait down clean logs ps api fmt fmt-check lint test test-api test-mobile check apk phone-install phone-run
 
 help:
 	@printf '%s\n' \
@@ -22,8 +22,10 @@ help:
 		'  make test       Run Rust and Flutter tests' \
 		'  make test-api   Run Rust tests with PostgreSQL' \
 		'  make test-mobile Run Flutter widget tests' \
-		'  make check      Format check, lint, and tests' \
-		'  make apk        Build a debug Android APK'
+		'  make check        Format check, lint, and tests' \
+		'  make apk          Build a debug Android APK' \
+		'  make phone-install Build, adb reverse, install, and launch on connected phone' \
+		'  make phone-run    adb reverse and run with hot reload on connected phone'
 
 env:
 	@test -f .env || cp .env.example .env
@@ -82,3 +84,13 @@ check: fmt-check lint test
 
 apk:
 	cd apps/mobile && flutter build apk --debug
+
+phone-install:
+	adb reverse tcp:8080 tcp:8080
+	cd apps/mobile && flutter build apk --debug --dart-define=API_BASE_URL=http://127.0.0.1:8080
+	adb install -r apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+	adb shell am start -n com.example.household_food/.MainActivity
+
+phone-run:
+	adb reverse tcp:8080 tcp:8080
+	cd apps/mobile && flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
