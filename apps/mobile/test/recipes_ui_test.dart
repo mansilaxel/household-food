@@ -87,6 +87,22 @@ void main() {
         find.widgetWithText(TextFormField, 'Steps 1'),
         'Simmer everything gently.',
       );
+
+      // Derived allergens update live from ingredients before saving, with no overlap in May contain.
+      await tester.scrollUntilVisible(
+        find.text('Contains (derived)'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.text('Contains (derived)'), findsOneWidget);
+      expect(find.widgetWithText(Chip, 'Milk'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Milk'), findsNothing);
+
       await tester.tap(find.widgetWithText(TextButton, 'Save'));
       await tester.pumpAndSettle();
 

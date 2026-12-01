@@ -57,6 +57,10 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
 
   bool _saving = false;
 
+  Set<String> get _derivedAllergens => {
+    for (final draft in _ingredients) ...draft.ingredient.allergens,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -195,7 +199,9 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       ],
       'steps': steps,
       'diets': _diets.toList(),
-      'may_contain_allergens': _mayContain.toList(),
+      'may_contain_allergens': _mayContain
+          .difference(_derivedAllergens)
+          .toList(),
     };
 
     setState(() => _saving = true);
@@ -411,26 +417,81 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                 ),
               ),
             const SizedBox(height: 16),
+            Text(l10n.containsAllergens, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              l10n.derivedAllergensHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Builder(
+              builder: (context) {
+                final derived = _derivedAllergens;
+                if (derived.isEmpty) {
+                  return Text(
+                    l10n.noDerivedAllergens,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  );
+                }
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final allergen in widget.metadata.allergens)
+                      if (derived.contains(allergen.code))
+                        Chip(
+                          avatar: Icon(
+                            Icons.warning_amber_rounded,
+                            size: 16,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          backgroundColor: theme.colorScheme.errorContainer,
+                          label: Text(
+                            allergen.name,
+                            style: TextStyle(
+                              color: theme.colorScheme.onErrorContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 16),
             Text(l10n.mayContainAllergens, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              l10n.mayContainHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final allergen in widget.metadata.allergens)
-                  FilterChip(
-                    selected: _mayContain.contains(allergen.code),
-                    label: Text(allergen.name),
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _mayContain.add(allergen.code);
-                        } else {
-                          _mayContain.remove(allergen.code);
-                        }
-                      });
-                    },
-                  ),
+                  if (!_derivedAllergens.contains(allergen.code))
+                    FilterChip(
+                      selected: _mayContain.contains(allergen.code),
+                      label: Text(allergen.name),
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _mayContain.add(allergen.code);
+                          } else {
+                            _mayContain.remove(allergen.code);
+                          }
+                        });
+                      },
+                    ),
               ],
             ),
             const SizedBox(height: 28),

@@ -820,6 +820,24 @@ abstract class AppLocalizations {
   /// **'No EU-14 allergens detected in this recipe.'**
   String get noAllergensDetected;
 
+  /// No description provided for @derivedAllergensHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically detected from your ingredients.'**
+  String get derivedAllergensHint;
+
+  /// No description provided for @noDerivedAllergens.
+  ///
+  /// In en, this message translates to:
+  /// **'None detected from ingredients yet.'**
+  String get noDerivedAllergens;
+
+  /// No description provided for @mayContainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — only for possible traces or cross-contamination not already listed above.'**
+  String get mayContainHint;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:

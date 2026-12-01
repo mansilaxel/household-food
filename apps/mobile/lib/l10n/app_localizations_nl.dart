@@ -397,6 +397,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen EU-14 allergenen gevonden in dit recept.';
 
   @override
+  String get derivedAllergensHint =>
+      'Automatisch afgeleid uit je ingrediënten.';
+
+  @override
+  String get noDerivedAllergens => 'Nog geen allergenen uit ingrediënten.';
+
+  @override
+  String get mayContainHint =>
+      'Optioneel — alleen voor mogelijke sporen of kruisbesmetting die hierboven niet staan.';
+
+  @override
   String get close => 'Sluiten';
 
   @override

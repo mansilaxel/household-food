@@ -394,6 +394,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'No EU-14 allergens detected in this recipe.';
 
   @override
+  String get derivedAllergensHint =>
+      'Automatically detected from your ingredients.';
+
+  @override
+  String get noDerivedAllergens => 'None detected from ingredients yet.';
+
+  @override
+  String get mayContainHint =>
+      'Optional — only for possible traces or cross-contamination not already listed above.';
+
+  @override
   String get close => 'Close';
 
   @override

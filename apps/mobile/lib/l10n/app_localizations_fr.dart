@@ -399,6 +399,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun allergène UE-14 détecté dans cette recette.';
 
   @override
+  String get derivedAllergensHint =>
+      'Détecté automatiquement à partir de vos ingrédients.';
+
+  @override
+  String get noDerivedAllergens =>
+      'Aucun allergène détecté dans les ingrédients.';
+
+  @override
+  String get mayContainHint =>
+      'Optionnel — uniquement pour d\'éventuelles traces ou contaminations croisées non listées ci-dessus.';
+
+  @override
   String get close => 'Fermer';
 
   @override

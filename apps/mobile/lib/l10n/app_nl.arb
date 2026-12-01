@@ -120,6 +120,9 @@
   "allergenWarningBadge": "Allergenen",
   "allergenInfoTitle": "Allergeeninformatie",
   "noAllergensDetected": "Geen EU-14 allergenen gevonden in dit recept.",
+  "derivedAllergensHint": "Automatisch afgeleid uit je ingrediënten.",
+  "noDerivedAllergens": "Nog geen allergenen uit ingrediënten.",
+  "mayContainHint": "Optioneel — alleen voor mogelijke sporen of kruisbesmetting die hierboven niet staan.",
   "close": "Sluiten",
   "done": "Klaar"
 }

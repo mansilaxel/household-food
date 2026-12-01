@@ -120,6 +120,9 @@
   "allergenWarningBadge": "Allergènes",
   "allergenInfoTitle": "Informations sur les allergènes",
   "noAllergensDetected": "Aucun allergène UE-14 détecté dans cette recette.",
+  "derivedAllergensHint": "Détecté automatiquement à partir de vos ingrédients.",
+  "noDerivedAllergens": "Aucun allergène détecté dans les ingrédients.",
+  "mayContainHint": "Optionnel — uniquement pour d'éventuelles traces ou contaminations croisées non listées ci-dessus.",
   "close": "Fermer",
   "done": "Terminé"
 }
